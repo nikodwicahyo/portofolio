@@ -267,7 +267,7 @@ const AboutPage = () => {
               data-aos="fade-right"
               data-aos-duration="1500"
             >
-              <span className="text-primary font-medium">Based in Jakarta, Indonesia · Open to remote &amp; on-site · Junior Full-Stack / AI Engineer roles.</span>
+              <span className="text-primary font-medium">Based in Depok, Indonesia · Open to remote &amp; on-site · Junior Full-Stack / AI Engineer roles.</span>
             </p>
 
                {/* Quote Section */}
