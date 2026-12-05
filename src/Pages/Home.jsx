@@ -66,7 +66,7 @@ const TYPING_SPEED = 100;
 const ERASING_SPEED = 50;
 const PAUSE_DURATION = 2000;
 const WORDS = ["System Engineer", "IT Infrastructure", "Software Engineer", "Tech Enthusiast"];
-const TECH_STACK = ["Python", "PHP", "Go", "Javascript", "SQL", "Laravel", "Next.js", "React.js", "IoT", "CI/CD","AI", "ML", "NLP", "RAG", "LLM"];
+const TECH_STACK = ["Python", "PHP", "Go", "Javascript", "SQL", "Laravel", "React", "IoT", "CI/CD","AI", "ML", "NLP", "RAG", "LLM"];
 const SOCIAL_LINKS = [
   { icon: Github, link: "https://github.com/nikodwicahyo/", label: "GitHub Profile" },
   { icon: Linkedin, link: "https://www.linkedin.com/in/nikodwicahyo/", label: "LinkedIn Profile" },
