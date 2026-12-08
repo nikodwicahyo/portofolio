@@ -26,6 +26,7 @@ export default {
 				'invert-text': 'var(--invert-text)',
 				'invert-hover': 'var(--invert-hover)',
 				github: 'var(--github)',
+				status: 'var(--status)',
 				grid: 'var(--grid)',
 				glow: 'var(--glow)',
 			},

@@ -281,13 +281,14 @@ export default function CVDocuments() {
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
                   <div className="flex-1">
-                    <label className="text-[10px] text-muted uppercase tracking-wider">Filename</label>
+                    <label htmlFor="cv-filename" className="text-xs text-muted uppercase tracking-wider">Filename</label>
                     <input
+                      id="cv-filename"
                       type="text"
                       value={displayName}
                       onChange={e => setDisplayName(e.target.value)}
-                      className="w-full bg-soft border border-edge rounded-lg px-3 py-1.5 text-sm text-primary focus:outline-none focus:border-edge-strong transition-colors"
-                      placeholder="Enter filename"
+                      className="w-full bg-soft border border-edge min-h-11 rounded-lg px-3 py-2.5 text-sm text-primary focus:outline-none focus:border-edge-strong transition-colors"
+                      placeholder="e.g. my-cv.pdf"
                     />
                   </div>
                 </div>
@@ -295,11 +296,11 @@ export default function CVDocuments() {
                   <p className="text-[10px] text-faint truncate flex-1">Source: {file.name}</p>
                   <div className="flex gap-2 shrink-0">
                     <button onClick={() => { setFile(null); setDisplayName(""); setPreview(null) }}
-                      className="px-3 py-1.5 rounded-xl border border-edge text-muted hover:text-primary text-xs transition-colors">
+                      className="min-h-11 px-3 py-2.5 rounded-xl border border-edge text-muted hover:text-primary text-xs transition-colors">
                       Clear
                     </button>
                     <button onClick={uploadCV} disabled={uploading} className="relative group/u">
-                      <div className="relative flex items-center gap-2 px-4 py-1.5 bg-invert text-invert-text rounded-xl hover:bg-invert-hover transition-colors">
+                      <div className="relative flex items-center min-h-11 gap-2 px-4 py-2.5 bg-invert text-invert-text rounded-xl hover:bg-invert-hover transition-colors">
                         {uploading ? <div className="w-3.5 h-3.5 border-2 border-black/20 border-t-black rounded-full animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                         <span className="text-xs font-medium">{uploading ? 'Uploading...' : 'Replace'}</span>
                       </div>
@@ -315,10 +316,10 @@ export default function CVDocuments() {
               </h3>
 
               <div className="relative overflow-hidden rounded-xl border border-edge bg-soft">
-                <div className="cursor-pointer" onClick={() => setOpenPdf(true)}>
+                <div>
                   <PDFThumbnail pdfUrl={displayUrl} />
                 </div>
-                <div className="absolute top-2 right-2 bg-red-500 text-white px-1.5 py-0.5 rounded text-[10px] font-bold z-[3]">
+                <div className="absolute top-2 right-2 bg-red-700 text-white px-1.5 py-0.5 rounded text-[10px] font-bold z-[3]">
                   PDF
                 </div>
               </div>
@@ -334,14 +335,14 @@ export default function CVDocuments() {
                 <div className="flex gap-2 shrink-0">
                   <button onClick={() => setOpenPdf(true)}
                     className="relative group/u">
-                    <div className="relative flex items-center gap-2 px-4 py-1.5 bg-invert text-invert-text rounded-xl hover:bg-invert-hover transition-colors">
+                    <div className="relative flex items-center min-h-11 gap-2 px-4 py-2.5 bg-invert text-invert-text rounded-xl hover:bg-invert-hover transition-colors">
                       <Eye className="w-3.5 h-3.5" />
                       <span className="text-xs font-medium">View</span>
                     </div>
                   </button>
                   <button onClick={deleteCV}
                     className="relative group/u">
-                    <div className="relative flex items-center gap-2 px-4 py-1.5 bg-red-500/15 text-red-300 rounded-xl border border-red-500/25 hover:bg-red-500/25 transition-colors">
+                    <div className="relative flex items-center min-h-11 gap-2 px-4 py-2.5 bg-red-500/15 text-red-300 rounded-xl border border-red-500/25 hover:bg-red-500/25 transition-colors">
                       <Trash2 className="w-3.5 h-3.5 text-red-400" />
                       <span className="text-xs text-red-300">Delete</span>
                     </div>
@@ -391,13 +392,14 @@ export default function CVDocuments() {
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
                   <div className="flex-1">
-                    <label className="text-[10px] text-muted uppercase tracking-wider">Filename</label>
+                    <label htmlFor="cv-filename" className="text-xs text-muted uppercase tracking-wider">Filename</label>
                     <input
+                      id="cv-filename"
                       type="text"
                       value={displayName}
                       onChange={e => setDisplayName(e.target.value)}
-                      className="w-full bg-soft border border-edge rounded-lg px-3 py-1.5 text-sm text-primary focus:outline-none focus:border-edge-strong transition-colors"
-                      placeholder="Enter filename"
+                      className="w-full bg-soft border border-edge min-h-11 rounded-lg px-3 py-2.5 text-sm text-primary focus:outline-none focus:border-edge-strong transition-colors"
+                      placeholder="e.g. my-cv.pdf"
                     />
                   </div>
                 </div>
@@ -405,11 +407,11 @@ export default function CVDocuments() {
                   <p className="text-[10px] text-faint truncate flex-1">Source: {file.name}</p>
                   <div className="flex gap-2 shrink-0">
                     <button onClick={() => { setFile(null); setDisplayName(""); setPreview(null) }}
-                      className="px-3 py-1.5 rounded-xl border border-edge text-muted hover:text-primary text-xs transition-colors">
+                      className="min-h-11 px-3 py-2.5 rounded-xl border border-edge text-muted hover:text-primary text-xs transition-colors">
                       Clear
                     </button>
                     <button onClick={uploadCV} disabled={uploading} className="relative group/u">
-                      <div className="relative flex items-center gap-2 px-4 py-1.5 bg-invert text-invert-text rounded-xl hover:bg-invert-hover transition-colors">
+                      <div className="relative flex items-center min-h-11 gap-2 px-4 py-2.5 bg-invert text-invert-text rounded-xl hover:bg-invert-hover transition-colors">
                         {uploading ? <div className="w-3.5 h-3.5 border-2 border-black/20 border-t-black rounded-full animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                         <span className="text-xs font-medium">{uploading ? 'Uploading...' : 'Upload'}</span>
                       </div>

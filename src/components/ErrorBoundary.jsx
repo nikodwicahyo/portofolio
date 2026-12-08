@@ -26,7 +26,7 @@ export default class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-bg flex items-center justify-center px-4">
+        <div className="min-h-dvh bg-bg flex items-center justify-center px-4">
           <div className="text-center">
             <h1 className="text-4xl font-bold text-primary mb-4">
               Something went wrong

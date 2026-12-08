@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { getSupabase } from "../supabase";
 import { useNavigate, Link } from 'react-router-dom'
-import { Mail, Lock, LogIn, Sparkles, Eye, EyeOff, ArrowLeft } from 'lucide-react'
+import { Mail, Lock, LogIn, ShieldCheck, Eye, EyeOff, ArrowLeft } from 'lucide-react'
 import Swal from 'sweetalert2'
 
 export default function Login() {
@@ -41,7 +41,7 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
+    <div className="min-h-dvh flex items-center justify-center px-4">
       <div className="w-full max-w-md">
         <div className="relative group">
           <div className="relative bg-surface border border-edge rounded-2xl p-8 space-y-7">
@@ -49,7 +49,7 @@ export default function Login() {
             {/* Header */}
             <div className="text-center space-y-3">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-soft border border-edge">
-                <Sparkles className="w-3.5 h-3.5 text-secondary" />
+                <ShieldCheck className="w-3.5 h-3.5 text-secondary" aria-hidden="true" />
                 <span className="text-primary text-xs font-medium">Admin Portal</span>
               </div>
               <h1 className="text-3xl font-bold text-primary">Welcome Back</h1>
@@ -59,10 +59,11 @@ export default function Login() {
             {/* Form */}
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs text-secondary uppercase tracking-wider">Email</label>
-                <div className="flex items-center bg-soft border border-edge rounded-xl overflow-hidden focus-within:border-edge-strong transition-colors">
+                <label htmlFor="login-email" className="text-xs text-secondary uppercase tracking-wider">Email</label>
+                <div className="flex items-center bg-soft border border-edge rounded-xl overflow-hidden focus-within:border-edge-strong focus-within:ring-2 focus-within:ring-[var(--focus)] transition-colors">
                   <Mail className="w-4 h-4 text-muted ml-4 shrink-0" />
                   <input
+                    id="login-email"
                     type="email"
                     autoComplete="username"
                     placeholder="admin@example.com"
@@ -75,10 +76,11 @@ export default function Login() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs text-secondary uppercase tracking-wider">Password</label>
-                <div className="flex items-center bg-soft border border-edge rounded-xl overflow-hidden focus-within:border-edge-strong transition-colors">
+                <label htmlFor="login-password" className="text-xs text-secondary uppercase tracking-wider">Password</label>
+                <div className="flex items-center bg-soft border border-edge rounded-xl overflow-hidden focus-within:border-edge-strong focus-within:ring-2 focus-within:ring-[var(--focus)] transition-colors">
                   <Lock className="w-4 h-4 text-muted ml-4 shrink-0" />
                   <input
+                    id="login-password"
                     type={showPassword ? 'text' : 'password'}
                     autoComplete="current-password"
                     placeholder="••••••••"
@@ -90,21 +92,26 @@ export default function Login() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(prev => !prev)}
-                    className="mr-4 shrink-0 text-muted hover:text-primary transition-colors"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-pressed={showPassword}
+                    className="mr-1 flex h-11 w-11 shrink-0 items-center justify-center text-muted hover:text-primary transition-colors"
                   >
                     {showPassword ? (
-                      <EyeOff className="w-4 h-4" />
+                      <EyeOff className="w-4 h-4" aria-hidden="true" />
                     ) : (
-                      <Eye className="w-4 h-4" />
+                      <Eye className="w-4 h-4" aria-hidden="true" />
                     )}
                   </button>
                 </div>
               </div>
 
-              <button type="submit" disabled={loading} className="relative group/btn w-full mt-1">
+              <button type="submit" disabled={loading} className="relative group/btn w-full mt-1 disabled:cursor-not-allowed disabled:opacity-60">
                 <div className="relative h-11 bg-invert text-invert-text rounded-xl flex items-center justify-center gap-2 overflow-hidden hover:bg-invert-hover transition-colors">
                   {loading ? (
-                    <div className="w-5 h-5 border-2 border-black/20 border-t-black rounded-full animate-spin" />
+                    <>
+                      <div className="w-5 h-5 border-2 border-black/20 border-t-black rounded-full animate-spin" aria-hidden="true" />
+                      <span className="sr-only">Signing in</span>
+                    </>
                   ) : (
                     <>
                       <span className="relative text-sm font-medium">Sign In</span>
@@ -116,7 +123,7 @@ export default function Login() {
             </form>
             <Link
               to="/"
-              className="flex items-center justify-center gap-2 text-xs text-muted hover:text-primary transition-colors"
+              className="flex min-h-11 items-center justify-center gap-2 text-xs text-muted hover:text-primary transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Home

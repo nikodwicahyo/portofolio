@@ -2,14 +2,14 @@
 export function formatDateShort(d) {
   if (!d) return 'Present';
   const t = new Date(d);
-  if (Number.isNaN(t.getTime())) return '—';
+  if (Number.isNaN(t.getTime())) return '-';
   return t.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 
 export function formatDateLong(d) {
   if (!d) return 'Present';
   const t = new Date(d);
-  if (Number.isNaN(t.getTime())) return '—';
+  if (Number.isNaN(t.getTime())) return '-';
   return t.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 }
 

@@ -26,7 +26,7 @@ const ContactPage = () => {
       if (Date.now() - last < CONTACT_COOLDOWN_MS) {
         Swal.fire({
           title: 'Slow down',
-          text: 'Please wait a minute before sending another message — or email me directly below.',
+          text: 'Please wait a minute before sending another message, or email me directly below.',
           icon: 'info',
           confirmButtonColor: 'var(--invert)', background: 'var(--elevated)', color: 'var(--primary)',
         });
@@ -115,9 +115,9 @@ const ContactPage = () => {
         <p
           data-aos="fade-up"
           data-aos-duration="1100"
-          className="text-secondary max-w-2xl mx-auto text-sm md:text-base mt-2"
+          className="text-secondary max-w-2xl mx-auto text-xs sm:text-sm md:text-base mt-2"
         >
-          Have a question? Send me a message, and I’ll get back to you right away.
+          Have a question? Send me a message, and I’ll get back to you soon.
         </p>
       </div>
 
@@ -130,14 +130,14 @@ const ContactPage = () => {
           >
             <div className="flex justify-between items-start mb-8">
               <div>
-                <h2 className="text-4xl font-bold mb-3 text-primary">
+                <h2 className="text-3xl font-bold mb-3 text-primary">
                   Hire Me
                 </h2>
                 <p className="text-sm text-secondary">
                   Let&apos;s build something extraordinary with intelligent AI solutions, I&apos;m ready to deliver. Send me an email below, and let&apos;s discuss.
                 </p>
               </div>
-              <Share2 className="w-10 h-10 text-faint" />
+              <Share2 className="w-10 h-10 text-muted" aria-hidden="true" />
             </div>
 
             <form 
@@ -158,20 +158,22 @@ const ContactPage = () => {
                 data-aos-delay="100"
                 className="relative group"
               >
-                <User className="absolute left-4 top-4 w-5 h-5 text-muted group-focus-within:text-primary transition-colors" />
+                <label htmlFor="contact-name" className="mb-2 block text-sm font-medium text-primary">Name</label>
+                <User className="absolute left-4 top-12 w-5 h-5 text-muted group-focus-within:text-primary transition-colors" aria-hidden="true" />
                 <input
                   type="text"
                   id="contact-name"
-                  aria-label="Your Name"
+                  aria-invalid={errors.name ? "true" : undefined}
+                  aria-describedby={errors.name ? "contact-name-error" : undefined}
                   autoComplete="name"
-                  placeholder="Your Name"
+                  placeholder="e.g. John Smith"
                   maxLength={100}
                   {...register('name', { required: 'Name is required' })}
                   disabled={isSubmitting}
                   className="w-full p-4 pl-12 bg-soft rounded-xl border border-edge placeholder-muted text-primary focus:outline-none focus:ring-2 focus:ring-edge-strong focus:border-edge-strong transition-all duration-300 hover:border-edge-strong disabled:opacity-50"
                 />
                 {errors.name && (
-                  <p className="text-red-400 text-xs mt-1">{errors.name.message}</p>
+                  <p id="contact-name-error" role="alert" className="text-red-400 text-xs mt-1">{errors.name.message}</p>
                 )}
               </div>
               <div
@@ -179,13 +181,15 @@ const ContactPage = () => {
                 data-aos-delay="200"
                 className="relative group"
               >
-                <Mail className="absolute left-4 top-4 w-5 h-5 text-muted group-focus-within:text-primary transition-colors" />
+                <label htmlFor="contact-email" className="mb-2 block text-sm font-medium text-primary">Email</label>
+                <Mail className="absolute left-4 top-12 w-5 h-5 text-muted group-focus-within:text-primary transition-colors" aria-hidden="true" />
                 <input
                   type="email"
                   id="contact-email"
-                  aria-label="Your Email"
+                  aria-invalid={errors.email ? "true" : undefined}
+                  aria-describedby={errors.email ? "contact-email-error" : undefined}
                   autoComplete="email"
-                  placeholder="Your Email"
+                  placeholder="name@example.com"
                   {...register('email', {
                     required: 'Email is required',
                     pattern: {
@@ -197,7 +201,7 @@ const ContactPage = () => {
                   className="w-full p-4 pl-12 bg-soft rounded-xl border border-edge placeholder-muted text-primary focus:outline-none focus:ring-2 focus:ring-edge-strong focus:border-edge-strong transition-all duration-300 hover:border-edge-strong disabled:opacity-50"
                 />
                 {errors.email && (
-                  <p className="text-red-400 text-xs mt-1">{errors.email.message}</p>
+                  <p id="contact-email-error" role="alert" className="text-red-400 text-xs mt-1">{errors.email.message}</p>
                 )}
               </div>
               <div
@@ -205,11 +209,13 @@ const ContactPage = () => {
                 data-aos-delay="300"
                 className="relative group"
               >
-                <MessageSquare className="absolute left-4 top-4 w-5 h-5 text-muted group-focus-within:text-primary transition-colors" />
+                <label htmlFor="contact-message" className="mb-2 block text-sm font-medium text-primary">Message</label>
+                <MessageSquare className="absolute left-4 top-12 w-5 h-5 text-muted group-focus-within:text-primary transition-colors" aria-hidden="true" />
                 <textarea
                   id="contact-message"
-                  aria-label="Your Message"
-                  placeholder="Your Message"
+                  aria-invalid={errors.message ? "true" : undefined}
+                  aria-describedby={errors.message ? "contact-message-error" : undefined}
+                  placeholder="Type your message here..."
                   maxLength={2000}
                   {...register('message', {
                     required: 'Message is required',
@@ -222,7 +228,7 @@ const ContactPage = () => {
                   className="w-full resize-none p-4 pl-12 bg-soft rounded-xl border border-edge placeholder-muted text-primary focus:outline-none focus:ring-2 focus:ring-edge-strong focus:border-edge-strong transition-all duration-300 hover:border-edge-strong h-[9.9rem] disabled:opacity-50"
                 />
                 {errors.message && (
-                  <p className="text-red-400 text-xs mt-1">{errors.message.message}</p>
+                  <p id="contact-message-error" role="alert" className="text-red-400 text-xs mt-1">{errors.message.message}</p>
                 )}
               </div>
               <button
@@ -232,7 +238,7 @@ const ContactPage = () => {
                 disabled={isSubmitting}
                 className="w-full bg-invert text-invert-text py-4 rounded-xl font-semibold transition-all duration-300 hover:bg-invert-hover active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
               >
-                <Send className="w-5 h-5" />
+                <Send className="w-5 h-5" aria-hidden="true" />
                 {isSubmitting ? 'Sending...' : 'Send Message'}
               </button>
             </form>

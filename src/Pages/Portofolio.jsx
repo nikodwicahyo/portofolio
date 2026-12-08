@@ -26,11 +26,11 @@ const ShimmerBlock = ({ className = "" }) => (
 const ToggleButton = ({ onClick, isShowingMore }) => (
   <button
     onClick={onClick}
-    className="px-3 py-1.5 text-secondary hover:text-primary text-sm font-medium transition-all duration-300 ease-in-out flex items-center gap-2 bg-soft hover:bg-soft-strong rounded-md border border-edge hover:border-edge-strong backdrop-blur-sm group relative overflow-hidden"
+    className="min-h-11 px-4 py-2.5 text-secondary hover:text-primary text-sm font-medium transition-all duration-300 ease-in-out flex items-center gap-2 bg-soft hover:bg-soft-strong rounded-md border border-edge hover:border-edge-strong group relative overflow-hidden"
   >
     <span className="relative z-10 flex items-center gap-2">
       {isShowingMore ? "See Less" : "See More"}
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
         className={`transition-transform duration-300 ${isShowingMore ? "group-hover:-translate-y-0.5" : "group-hover:translate-y-0.5"}`}
       >
         <polyline points={isShowingMore ? "18 15 12 9 6 15" : "6 9 12 15 18 9"} />
@@ -79,9 +79,21 @@ const ExperienceCard = memo(({ exp, onSelect }) => {
   const logo = optimizedImageUrl(exp.logo_url, { width: 192, quality: 70 });
   const isCurrent = !exp.end_date;
   return (
-    <div className="relative group cursor-pointer" onClick={() => onSelect(exp)}>
+    <div
+      className="relative group cursor-pointer"
+      role="button"
+      tabIndex={0}
+      aria-label={`View details for ${exp.position} at ${exp.company}`}
+      onClick={() => onSelect(exp)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect(exp);
+        }
+      }}
+    >
       <div className="exp-glass relative border border-edge rounded-2xl p-4 sm:p-5 transition-all duration-300 hover:border-edge-strong hover:-translate-y-1 hover:shadow-2xl">
-        <div className={`inline-flex self-start whitespace-nowrap items-center gap-1 rounded-full border px-2 py-0.5 mb-2 sm:mb-0 sm:absolute sm:top-4 sm:right-4 text-[10px] sm:text-[11px] font-semibold tracking-wide ${isCurrent ? "border-edge-strong bg-soft-strong text-primary" : "border-edge bg-soft text-secondary"}`}>
+        <div className={`inline-flex self-start whitespace-nowrap items-center gap-1 rounded-full border px-2 py-0.5 mb-2 sm:mb-0 sm:absolute sm:top-4 sm:right-4 text-[11px] sm:text-xs font-semibold tracking-wide ${isCurrent ? "border-edge-strong bg-soft-strong text-primary" : "border-edge bg-soft text-secondary"}`}>
           {isCurrent && <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />}
           {fmt(exp.start_date)} - {fmt(exp.end_date)}
         </div>
@@ -128,26 +140,35 @@ const ExperienceModal = ({ experience, onClose }) => {
   const logo = optimizedImageUrl(experience.logo_url, { width: 256, quality: 75 });
   const isCurrent = !experience.end_date;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="experience-modal-title"
+      onClick={onClose}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onClose();
+      }}
+    >
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
       <div className="relative z-10 w-full max-w-2xl mx-auto" onClick={e => e.stopPropagation()}>
         <div className="exp-glass relative border border-edge rounded-2xl overflow-hidden shadow-2xl">
           <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-edge">
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-semibold text-primary">Experience Details</h2>
+              <h2 id="experience-modal-title" className="text-base sm:text-lg font-semibold text-primary">Experience Details</h2>
               {isCurrent && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-edge-strong bg-soft-strong px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold text-primary">
                   <span className="w-1.5 h-1.5 rounded-full bg-primary" /> Current
                 </span>
               )}
             </div>
-            <button onClick={onClose} className="p-1.5 rounded-lg text-muted hover:text-primary hover:bg-soft-strong transition-colors">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <button autoFocus onClick={onClose} aria-label="Close experience details" className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:text-primary hover:bg-soft-strong transition-colors">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
               </svg>
             </button>
           </div>
-          <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 max-h-[70vh] overflow-y-auto">
+          <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 max-h-[70dvh] overflow-y-auto">
             <div className="flex items-start gap-3 sm:gap-4">
               {experience.logo_url ? (
                 <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-soft ring-1 ring-edge shrink-0">
@@ -199,7 +220,7 @@ const CardGridLoading = ({ count, cols }) => {
     </div>
   );
   if (cols <= 2) return <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">{shimmerCards.map((_, i) => shimmerItem(i))}</div>;
-  return <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">{shimmerCards.map((_, i) => shimmerItem(i))}</div>;
+  return <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">{shimmerCards.map((_, i) => shimmerItem(i))}</div>;
 };
 
 const ExpShimmer = ({ count = 3 }) => (
@@ -227,24 +248,24 @@ const ExpShimmer = ({ count = 3 }) => (
 const ExperienceTimeline = memo(({ experiences, onSelect, isMobile = false }) => {
   return (
   <div className="relative">
-    <div className="timeline-spine absolute left-4 sm:left-6 md:left-1/2 top-0 w-0.5 h-full md:-translate-x-1/2" />
-    <div className="space-y-6 sm:space-y-8 md:space-y-12">
+    <div className="timeline-spine absolute left-4 sm:left-6 lg:left-1/2 top-0 w-0.5 h-full lg:-translate-x-1/2" />
+    <div className="space-y-6 sm:space-y-8 lg:space-y-12">
       {experiences.map((exp, index) => {
         const even = index % 2 === 0;
         const anim = isMobile ? "fadeIn" : even ? "slideInLeft" : "slideInRight";
         return (
           <ScrollReveal key={exp.id || index}
             animation={anim} duration={1000} delay={index * 90}
-            className="relative pl-10 sm:pl-14 md:pl-0"
+            className="relative pl-10 sm:pl-14 lg:pl-0"
           >
-            <div className={`timeline-node absolute left-4 sm:left-6 md:left-1/2 top-5 md:top-6 w-3 h-3 sm:w-4 sm:h-4 rounded-full md:-translate-x-1/2 z-10 ${index === 0 ? "timeline-node-halo" : ""}`} />
+            <div className={`timeline-node absolute left-4 sm:left-6 lg:left-1/2 top-5 lg:top-6 w-3 h-3 sm:w-4 sm:h-4 rounded-full lg:-translate-x-1/2 z-10 ${index === 0 ? "timeline-node-halo" : ""}`} />
             {/* connector tick from spine to card (desktop) */}
-            <div className={`hidden md:block absolute top-7 left-1/2 w-[calc(10%-1rem)] border-t-2 border-dashed border-primary ${even ? "right-1/2 left-auto mr-2 rotate-0" : "left-1/2 ml-2"}`} />
+            <div className={`hidden lg:block absolute top-7 left-1/2 w-[calc(10%-1rem)] border-t-2 border-dashed border-primary ${even ? "right-1/2 left-auto mr-2 rotate-0" : "left-1/2 ml-2"}`} />
 
             {isMobile ? (
               <ExperienceCard exp={exp} onSelect={onSelect} />
             ) : (
-              <div className="hidden md:grid grid-cols-[5fr_2fr_5fr] items-start">
+              <div className="hidden lg:grid grid-cols-[5fr_2fr_5fr] items-start">
                 <div>{even && <ExperienceCard exp={exp} onSelect={onSelect} />}</div>
                 <div />
                 <div>{!even && <ExperienceCard exp={exp} onSelect={onSelect} />}</div>
@@ -448,6 +469,9 @@ export default function FullWidthTabs() {
   const certsToggleRef = useRef(null);
   const [selectedExperience, setSelectedExperience] = useState(null);
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
+  // Below lg the alternating desktop timeline squeezes cards into half
+  // columns; render the stacked left-spine layout there instead (tablet).
+  const [isBelowLg, setIsBelowLg] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024);
   const initialItems = isMobile ? 4 : 6;
   // ponytail: mount-once-then-keep — first visit mounts, afterwards hidden only.
   const [mountedTabs, setMountedTabs] = useState(() => new Set([value]));
@@ -482,7 +506,10 @@ export default function FullWidthTabs() {
   }, []);
 
   useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth < 768);
+    const onResize = () => {
+      setIsMobile(window.innerWidth < 768);
+      setIsBelowLg(window.innerWidth < 1024);
+    };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -564,7 +591,7 @@ export default function FullWidthTabs() {
 
   const ExpSection = () => sectionContent(expLoading, experiences, expError, expFetched,
     <ExpShimmer />, Briefcase, "No experiences to display yet",
-    <ExperienceTimeline experiences={experiences} onSelect={setSelectedExperience} isMobile={isMobile} />,
+    <ExperienceTimeline experiences={experiences} onSelect={setSelectedExperience} isMobile={isBelowLg} />,
     'experiences'
   );
 
@@ -592,7 +619,7 @@ export default function FullWidthTabs() {
   const CertSection = () => sectionContent(certLoading, certificates, certError, certFetched,
     <CardGridLoading count={initialItems} cols={3} />, Award, "No certificates to display yet",
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5 w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 w-full">
         {displayedCertificates.map((cert, index) => (
           <ScrollReveal key={cert.id || index}
             animation={index % 3 === 0 ? "slideInLeft" : index % 3 === 1 ? "fadeIn" : "slideInRight"}
@@ -639,7 +666,7 @@ export default function FullWidthTabs() {
         <h2 className="inline-block text-2xl sm:text-3xl md:text-5xl font-bold text-center mx-auto text-primary">
           Portfolio Showcase
         </h2>
-        <p className="text-secondary max-w-2xl md:max-w-none mx-auto text-xs sm:text-sm md:text-base mt-2 px-2 md:whitespace-nowrap">
+        <p className="text-secondary max-w-2xl lg:max-w-none lg:whitespace-nowrap mx-auto text-xs sm:text-sm md:text-base mt-2 px-2 text-balance">
           Explore my journey through work experiences, projects, certifications, and technical expertise.
         </p>
       </div>
@@ -649,7 +676,6 @@ export default function FullWidthTabs() {
           sx={{
             bgcolor: "var(--soft)",
             border: "1px solid var(--edge)",
-            backdropFilter: "blur(10px)",
           }}
         >
           <Tabs
@@ -661,7 +687,7 @@ export default function FullWidthTabs() {
               minHeight: { xs: "48px", sm: "70px" },
               "& .MuiTabs-flexContainer": { gap: { xs: "1px", sm: "4px" } },
               "& .MuiTab-root": {
-                fontSize: { xs: "0.65rem", sm: "0.9rem", md: "1rem" },
+                fontSize: { xs: "0.75rem", sm: "0.9rem", md: "1rem" },
                 fontWeight: "500",
                 color: "var(--secondary)",
                 textTransform: "none",
@@ -694,7 +720,7 @@ export default function FullWidthTabs() {
             ].map((tab, i) => (
               <Tab key={i}
                 icon={<tab.icon className="mb-0.5 sm:mb-2 w-3.5 h-3.5 sm:w-5 sm:h-5 transition-all duration-300" />}
-                label={<span className="text-[0.6rem] leading-tight sm:text-sm md:text-base">{tab.label}</span>}
+                label={<span className="text-xs leading-tight sm:text-sm md:text-base">{tab.label}</span>}
                 onMouseEnter={() => prefetchTab(i)}
                 {...a11yProps(i)}
               />

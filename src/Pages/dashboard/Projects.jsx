@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { getSupabase } from "../../supabase";
 import { validateImageFile, removeImage } from "../../services/storage.js";
 import { compressProjectImage, optimizedImageUrl, projectSrcSet } from "../../utils/image.js";
@@ -33,21 +33,25 @@ const InputField = ({
   placeholder,
   type = "text",
   required = false,
-}) => (
-  <div className="space-y-1.5">
-    <label className="text-xs text-secondary uppercase tracking-wider font-medium">
-      {label}
-    </label>
-    <input
-      type={type}
-      value={value}
-      onChange={onChange}
-      placeholder={placeholder}
-      required={required}
-      className="w-full bg-soft border border-edge rounded-xl px-4 py-2.5 text-primary placeholder-muted text-sm outline-none focus:border-edge-strong focus:ring-1 focus:ring-edge-strong transition-all"
-    />
-  </div>
-);
+}) => {
+  const id = useId();
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="text-xs text-secondary uppercase tracking-wider font-medium">
+        {label}
+      </label>
+      <input
+        id={id}
+        type={type}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        required={required}
+        className="min-h-11 w-full bg-soft border border-edge rounded-xl px-4 py-2.5 text-primary placeholder-muted text-sm outline-none focus:border-edge-strong focus:ring-1 focus:ring-edge-strong transition-all"
+      />
+    </div>
+  );
+};
 
 const SkeletonCard = () => (
   <div className="relative">
@@ -91,6 +95,8 @@ const ProjectCard = ({ project, onDelete, onEdit }) => {
               srcSet={projectSrcSet(project.img)}
               sizes="(max-width: 640px) 100vw, 50vw"
               alt={project.title}
+              width={960}
+              height={540}
               loading="lazy"
               decoding="async"
               onLoad={() => setImgLoaded(true)}
@@ -132,9 +138,10 @@ const ProjectCard = ({ project, onDelete, onEdit }) => {
                 href={safeExternalUrl(project.link)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-1.5 rounded-lg border border-edge text-muted hover:text-primary hover:border-edge-strong transition-colors"
+                aria-label={`View live demo of ${project.title}`}
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-edge text-muted hover:text-primary hover:border-edge-strong transition-colors"
               >
-                <ExternalLink className="w-3.5 h-3.5" />
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             )}
             {safeExternalUrl(project.github) && (
@@ -142,22 +149,23 @@ const ProjectCard = ({ project, onDelete, onEdit }) => {
                 href={safeExternalUrl(project.github)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-1.5 rounded-lg border border-edge text-muted hover:text-primary hover:border-edge-strong transition-colors"
+                aria-label={`View GitHub repository for ${project.title}`}
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-edge text-muted hover:text-primary hover:border-edge-strong transition-colors"
               >
-                <Github className="w-3.5 h-3.5" />
+                <Github className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             )}
           </div>
           <div className="flex gap-2">
             <button
               onClick={() => onEdit(project)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-edge-strong text-primary hover:bg-soft-strong text-xs transition-colors"
+              className="flex items-center gap-1.5 min-h-11 px-3 py-2.5 rounded-lg border border-edge-strong text-primary hover:bg-soft-strong text-xs transition-colors"
             >
               <Pencil className="w-3 h-3" /> Edit
             </button>
             <button
               onClick={() => onDelete(project.id)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/20 text-red-400 hover:bg-red-500/10 text-xs transition-colors"
+              className="flex items-center gap-1.5 min-h-11 px-3 py-2.5 rounded-lg border border-red-500/20 text-red-400 hover:bg-red-500/10 text-xs transition-colors"
             >
               <Trash2 className="w-3 h-3" /> Delete
             </button>
@@ -168,34 +176,46 @@ const ProjectCard = ({ project, onDelete, onEdit }) => {
   );
 };
 
-const Modal = ({ title, onClose, children }) => (
-  <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
-    <div
-      className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-      onClick={onClose}
-    />
-    <div
-      className="relative z-10 w-full max-w-2xl flex flex-col"
-      style={{ maxHeight: "calc(100vh - 24px)" }}
-    >
-      <div className="relative bg-elevated border border-edge rounded-2xl flex flex-col overflow-hidden">
-        {/* Fixed header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-edge shrink-0">
-          <h2 className="text-base font-semibold text-primary">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1 text-muted hover:text-primary transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+const Modal = ({ title, onClose, children }) => {
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={title}>
+      <div
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        onClick={onClose}
+      />
+      <div
+        className="relative z-10 w-full max-w-2xl flex flex-col"
+        style={{ maxHeight: "calc(100dvh - 24px)" }}
+      >
+        <div className="relative bg-elevated border border-edge rounded-2xl flex flex-col overflow-hidden">
+          {/* Fixed header */}
+          <div className="flex items-center justify-between px-5 py-4 border-b border-edge shrink-0">
+            <h2 className="text-base font-semibold text-primary">{title}</h2>
+            <button
+              autoFocus
+              type="button"
+              onClick={onClose}
+              aria-label="Close dialog"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:text-primary transition-colors"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+          </div>
+          {/* Scrollable content */}
+          <div className="overflow-y-auto flex-1">{children}</div>
         </div>
-        {/* Scrollable content */}
-        <div className="overflow-y-auto flex-1">{children}</div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 const ProjectForm = ({
   initial,
@@ -251,10 +271,11 @@ const ProjectForm = ({
         </div>
 
         <div className="sm:col-span-2 space-y-1.5">
-          <label className="text-xs text-secondary uppercase tracking-wider font-medium">
+          <label htmlFor="project-description" className="text-xs text-secondary uppercase tracking-wider font-medium">
             Description
           </label>
           <textarea
+            id="project-description"
             value={form.Description}
             onChange={set("Description")}
             placeholder="Describe what this project does, its purpose, and impact..."
@@ -326,12 +347,12 @@ const ProjectForm = ({
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-2 rounded-xl border border-edge text-secondary hover:text-primary text-sm transition-colors"
+          className="min-h-11 px-4 py-2.5 rounded-xl border border-edge text-secondary hover:text-primary text-sm transition-colors"
         >
           Cancel
         </button>
         <button type="submit" disabled={uploading} className="relative group/s">
-          <div className="relative flex items-center gap-2 px-5 py-2 bg-invert text-invert-text rounded-xl hover:bg-invert-hover transition-colors">
+          <div className="relative flex min-h-11 items-center gap-2 px-5 py-2.5 bg-invert text-invert-text rounded-xl hover:bg-invert-hover transition-colors">
             {uploading ? (
               <div className="w-4 h-4 border-2 border-black/20 border-t-black rounded-full animate-spin" />
             ) : (

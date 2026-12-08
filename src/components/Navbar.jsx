@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Menu, X, Sun, Moon } from "lucide-react";
 import useTheme from "../hooks/useTheme";
@@ -95,6 +95,8 @@ const Navbar = () => {
         };
     }, []);
 
+    const menuButtonRef = useRef(null);
+
     useEffect(() => {
         if (isOpen) {
             document.body.style.overflow = 'hidden';
@@ -104,6 +106,19 @@ const Navbar = () => {
         return () => {
             document.body.style.overflow = 'unset';
         };
+    }, [isOpen]);
+
+    // Escape closes the mobile menu and returns focus to its trigger (R-32).
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const onKey = (e) => {
+            if (e.key === "Escape") {
+                setIsOpen(false);
+                menuButtonRef.current?.focus();
+            }
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
     }, [isOpen]);
 
     const scrollToSection = (e, href) => {
@@ -125,27 +140,28 @@ const Navbar = () => {
             <div className="mx-auto px-[5%] sm:px-[5%] lg:px-[10%]">
                 <div className="flex items-center justify-between h-16">
                     {/* Logo */}
-                    <div className="flex-shrink-0">
+                    <div className="min-w-0">
                         <a
                             href={hrefFor("#Home")}
                             onClick={(e) => scrollToSection(e, "#Home")}
-                            className="flex items-center gap-2 text-lg font-semibold text-primary"
+                            className="flex min-h-11 min-w-0 items-center gap-1 text-[13px] font-semibold tracking-tight text-primary min-[400px]:text-base sm:gap-2 sm:text-lg"
                         >
-                            <img src="/logo.v1.webp" alt="Niko Dwicahyo Widiyanto logo" width={32} height={32} className="w-8 h-8 rounded-full" />
-                            Niko Dwicahyo Widiyanto
+                            <img src="/logo.v1.webp" alt="" width={32} height={32} className="h-6 w-6 shrink-0 rounded-full sm:h-8 sm:w-8" />
+                            <span className="whitespace-nowrap">Niko Dwicahyo Widiyanto</span>
                         </a>
                     </div>
         
                     {/* Right group: nav + theme toggle + mobile menu */}
-                    <div className="flex items-center gap-2">
-                        {/* Desktop Navigation */}
-                        <nav className="hidden md:flex items-center space-x-8">
+                    <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+                        {/* Desktop Navigation. A div, not a nested nav landmark:
+                            the outer element already is the navigation landmark. */}
+                        <div className="hidden md:flex items-center space-x-8">
                             {navItems.map((item) => (
                                 <a
                                     key={item.label}
                                     href={hrefFor(item.href)}
                                     onClick={(e) => scrollToSection(e, item.href)}
-                                    className="group relative px-1 py-2 text-sm font-medium"
+                                    className="group relative inline-flex min-h-11 items-center px-1 py-2 text-sm font-medium"
                                 >
                                     <span
                                         className={`relative z-10 transition-colors duration-300 ${
@@ -165,7 +181,7 @@ const Navbar = () => {
                                     />
                                 </a>
                             ))}
-                        </nav>
+                        </div>
 
                         {/* Theme Toggle */}
                         <div className="flex-shrink-0">
@@ -173,12 +189,12 @@ const Navbar = () => {
                                 type="button"
                                 onClick={toggleTheme}
                                 aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-                                className="p-2 rounded-lg text-secondary hover:text-primary transition-colors duration-300"
+                                className="flex h-11 w-11 items-center justify-center rounded-lg text-secondary hover:text-primary transition-colors duration-300"
                             >
                                 {theme === "dark" ? (
-                                    <Sun className="w-5 h-5" />
+                                    <Sun className="w-5 h-5" aria-hidden="true" />
                                 ) : (
-                                    <Moon className="w-5 h-5" />
+                                    <Moon className="w-5 h-5" aria-hidden="true" />
                                 )}
                             </button>
                         </div>
@@ -186,20 +202,20 @@ const Navbar = () => {
                         {/* Mobile Menu Button */}
                         <div className="md:hidden">
                             <button
+                                ref={menuButtonRef}
                                 type="button"
                                 onClick={() => setIsOpen(!isOpen)}
                                 aria-label={isOpen ? "Close menu" : "Open menu"}
                                 aria-expanded={isOpen}
                                 aria-controls="mobile-menu"
-                                className={`relative p-2 text-secondary hover:text-primary transition-transform duration-300 ease-in-out transform ${
-                                    isOpen ? "rotate-90 scale-125" : "rotate-0 scale-100"
-                                }`}
+                                className="relative flex h-11 min-w-11 items-center justify-center gap-1.5 px-2 text-sm font-medium text-secondary hover:text-primary transition-colors duration-300"
                             >
                                 {isOpen ? (
-                                    <X className="w-6 h-6" />
+                                    <X className="w-6 h-6" aria-hidden="true" />
                                 ) : (
-                                    <Menu className="w-6 h-6" />
+                                    <Menu className="w-6 h-6" aria-hidden="true" />
                                 )}
+                                <span className="hidden sm:inline">{isOpen ? "Close" : "Menu"}</span>
                             </button>
                         </div>
                     </div>
@@ -211,8 +227,8 @@ const Navbar = () => {
                 id="mobile-menu"
                 className={`md:hidden transition-all duration-300 ease-in-out ${
                     isOpen
-                        ? "max-h-screen opacity-100"
-                        : "max-h-0 opacity-0 overflow-hidden"
+                        ? "max-h-screen opacity-100 visible"
+                        : "max-h-0 opacity-0 overflow-hidden invisible"
                 }`}
             >
                 <div className="px-4 py-6 space-y-4 border-t border-edge">

@@ -7,8 +7,8 @@ import { detectAlphaVideoSupport, pickHeroSources } from "../utils/video"
 const StatusBadge = memo(() => (
   <div className="inline-block lg:mx-0">
         <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full border border-edge-strong bg-soft">
-      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-      <span className="text-primary sm:text-sm text-[0.7rem] font-medium">
+      <span className="w-1.5 h-1.5 rounded-full bg-status" aria-hidden="true" />
+      <span className="text-primary sm:text-sm text-xs font-medium">
         Open to work · Jakarta / Remote
       </span>
     </div>
@@ -27,24 +27,24 @@ const MainTitle = memo(() => (
 MainTitle.displayName = "MainTitle";
 
 const TechStack = memo(({ tech }) => (
-  <div className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-soft border border-edge text-[0.65rem] sm:text-xs text-secondary hover:text-primary hover:border-edge-strong transition-colors whitespace-nowrap shrink-0">
+  <div className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-soft border border-edge text-xs text-secondary hover:text-primary hover:border-edge-strong transition-colors whitespace-nowrap shrink-0">
     {tech}
   </div>
 ));
 TechStack.displayName = "TechStack";
 
 const CTAButton = memo(({ href, onClick, text, icon: Icon, primary = false }) => (
-  <a href={href} onClick={onClick}>
-    <button className={`relative w-[160px] h-11 rounded-lg text-sm font-medium transition-all duration-300 active:scale-[0.98] ${
+  <a
+    href={href}
+    onClick={onClick}
+    className={`group inline-flex h-11 min-w-[150px] flex-1 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-all duration-300 active:scale-[0.98] sm:flex-none ${
       primary
         ? "bg-invert text-invert-text hover:bg-invert-hover"
-        : "bg-transparent border border-edge-strong text-primary hover:bg-soft-strong"
-    }`}>
-      <span className="absolute inset-0 flex items-center justify-center gap-2">
-        {text}
-        <Icon className={`w-4 h-4 ${primary ? "text-invert-text" : "text-primary"} ${text === 'Contact' ? 'group-hover:translate-x-1' : ''} transform transition-all duration-300`} />
-      </span>
-    </button>
+        : "border border-edge-strong text-primary hover:bg-soft-strong"
+    }`}
+  >
+    {text}
+    <Icon aria-hidden="true" className="w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" />
   </a>
 ));
 CTAButton.displayName = "CTAButton";
@@ -54,10 +54,9 @@ const SocialLink = memo(({ icon: Icon, link, label }) => (
     href={link}
     {...(link.startsWith("mailto") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
     aria-label={label}
+    className="flex h-11 w-11 items-center justify-center rounded-lg bg-soft border border-edge text-secondary hover:text-primary hover:border-edge-strong hover:bg-soft-strong transition-all duration-300"
   >
-    <button className="p-2 rounded-lg bg-soft border border-edge flex items-center justify-center text-secondary hover:text-primary hover:border-edge-strong hover:bg-soft-strong transition-all duration-300" aria-label={label}>
-      <Icon className="w-5 h-5" />
-    </button>
+    <Icon className="w-5 h-5" aria-hidden="true" />
   </a>
 ));
 SocialLink.displayName = "SocialLink";
@@ -133,12 +132,12 @@ const TypewriterText = memo(() => {
   }, []);
 
   return (
-    <>
+    <span className="inline-flex items-center" aria-hidden="true">
       <span className="text-xl md:text-2xl text-primary font-light">
         {text}
       </span>
       <span className="w-[3px] h-6 bg-primary ml-1 animate-blink"></span>
-    </>
+    </span>
   );
 });
 TypewriterText.displayName = "TypewriterText";
@@ -216,7 +215,7 @@ const Home = ({ revealed = true, animate = false }) => {
       <meta name="robots" content="index, follow" />
         <link rel="canonical" href="https://nikodwicahyo.vercel.app/" />
         <meta property="og:title" content="Niko Dwicahyo Widiyanto - Full Stack Web Developer & AI Engineer" />
-      <meta property="og:description" content="Portfolio of Niko Dwicahyo Widiyanto — Full-Stack Web Developer and AI Engineer building AI-powered web apps." />
+      <meta property="og:description" content="Portfolio of Niko Dwicahyo Widiyanto: Full-Stack Web Developer and AI Engineer building AI-powered web apps." />
         <meta property="og:url" content="https://nikodwicahyo.vercel.app" />
         <meta property="og:type" content="website" />
         <script type="application/ld+json">{`
@@ -237,8 +236,8 @@ const Home = ({ revealed = true, animate = false }) => {
 
       <div className="min-h-screen bg-bg overflow-hidden px-[5%] sm:px-[5%] lg:px-[10%] scroll-mt-16" id="Home">
         <div className={`relative z-10${animate ? " hero-enter" : ""}`}>
-            <div className="container mx-auto min-h-[calc(100vh-4rem)]">
-            <div className="flex flex-col lg:flex-row items-center justify-start lg:justify-between min-h-[calc(100vh-4rem)] gap-0 sm:gap-12 lg:gap-20 pt-2 sm:pt-3">
+            <div className="container mx-auto min-h-[calc(100dvh-4rem)]">
+            <div className="flex flex-col lg:flex-row items-center justify-start lg:justify-between min-h-[calc(100dvh-4rem)] gap-0 sm:gap-12 lg:gap-20 pt-2 sm:pt-3">
               {/* Left Column */}
               <div className="w-full lg:w-1/2 space-y-6 sm:space-y-8 text-left lg:text-left order-1 lg:order-1 lg:mt-0">
                 <div className="space-y-4 sm:space-y-6 hero-seq">
@@ -247,12 +246,13 @@ const Home = ({ revealed = true, animate = false }) => {
 
                   {/* Typing Effect */}
                   <div className="h-8 flex items-center">
+                    <span className="sr-only">System Engineer, IT Infrastructure, Software Engineer, Tech Enthusiast</span>
                     <TypewriterText />
                   </div>
 
                   {/* Description */}
                   <p className="text-sm sm:text-base lg:text-lg text-secondary max-w-xl leading-relaxed font-light">
-                    Architecting ecosystems with artificial intelligent to transform complex ideas into seamless digital solutions.
+                    Architecting ecosystems with artificial intelligence to transform complex ideas into seamless digital solutions.
                   </p>
 
                   {/* Tech Stack */}
@@ -263,13 +263,13 @@ const Home = ({ revealed = true, animate = false }) => {
                   </div>
 
                   {/* CTA Buttons */}
-                  <div className="flex flex-row gap-3 w-full justify-start">
-                    <CTAButton href="#Portofolio" onClick={() => goToPortfolioTab(0)} text="My Experiences" icon={ExternalLink} primary />
+                  <div className="flex flex-wrap gap-3 w-full justify-start">
+                    <CTAButton href="#Portofolio" onClick={() => goToPortfolioTab(0)} text="Experiences" icon={ExternalLink} primary />
                     <CTAButton href="#Contact" text="Contact" icon={Mail} />
                   </div>
 
                   {/* Social Links */}
-                  <div className="hidden sm:flex gap-4 justify-start">
+                  <div className="flex gap-3 sm:gap-4 justify-start">
                     {SOCIAL_LINKS.map((social, index) => (
                       <SocialLink key={index} {...social} />
                     ))}

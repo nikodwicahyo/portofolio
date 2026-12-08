@@ -39,7 +39,9 @@ const WelcomeScreen = ({ onLoadingComplete, onExitStart }) => {
   useEffect(() => {
     // Long enough for every step to finish: last AOS item at 1.2 s (+0.4 s run)
     // and the typewriter at 11 x 130 ms = 1.4 s. Then a beat, then the 800 ms
-    // exit. Cutting this shorter truncates the animation mid-word.
+    // exit. Cutting this shorter truncates the animation mid-word. Visitors
+    // who prefer reduced motion skip the splash entirely.
+    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 2200;
     const timer = setTimeout(() => {
       // Fire before the exit animation so the page underneath can start its
       // entrance in sync with the splash fading out (no gap/fade-up after).
@@ -48,7 +50,7 @@ const WelcomeScreen = ({ onLoadingComplete, onExitStart }) => {
       doneRef.current = setTimeout(() => {
         onLoadingComplete?.();
       }, 800);
-    }, 2200);
+    }, delay);
     
     return () => {
       clearTimeout(timer);
@@ -66,7 +68,7 @@ const WelcomeScreen = ({ onLoadingComplete, onExitStart }) => {
       inert=""
       aria-hidden="true"
     >
-      <div className="relative min-h-screen flex items-center justify-center px-4">
+      <div className="relative min-h-dvh flex items-center justify-center px-4">
         <div className="w-full max-w-4xl mx-auto">
           {/* Icons */}
           <div className="splash-child flex justify-center gap-3 sm:gap-4 md:gap-8 mb-6 sm:mb-8 md:mb-12">

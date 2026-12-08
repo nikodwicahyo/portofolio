@@ -110,12 +110,12 @@ const SocialLinks = () => {
           {/* External Link */}
           <ExternalLink
             className="relative w-5 h-5 text-muted group-hover:text-primary
-                       opacity-0 group-hover:opacity-100 transition-all duration-300
+                       opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all duration-300
                        transform group-hover:translate-x-0 -translate-x-1"
           />
 
           {/* Shine Effect */}
-          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 pointer-events-none overflow-hidden">
+          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-events-none overflow-hidden">
             <div
               className="absolute inset-0 bg-gradient-to-r from-transparent via-soft-strong to-transparent
                                translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"
@@ -159,10 +159,10 @@ const SocialLinks = () => {
           </div>
           <ExternalLink
             className="w-4 h-4 text-muted group-hover:text-primary ml-auto
-                           opacity-0 group-hover:opacity-100 transition-all duration-300
+                           opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all duration-300
                            transform group-hover:translate-x-0 -translate-x-2"
           />
-          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 pointer-events-none overflow-hidden">
+          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-events-none overflow-hidden">
             <div
               className="absolute inset-0 bg-gradient-to-r from-transparent via-soft-strong to-transparent
                            translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"
@@ -209,10 +209,10 @@ const SocialLinks = () => {
             </div>
             <ExternalLink
               className="w-4 h-4 text-muted group-hover:text-primary ml-auto
-                             opacity-0 group-hover:opacity-100 transition-all duration-300
+                             opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all duration-300
                              transform group-hover:translate-x-0 -translate-x-2"
             />
-            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 pointer-events-none overflow-hidden">
+            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-events-none overflow-hidden">
               <div
                 className="absolute inset-0 bg-gradient-to-r from-transparent via-soft-strong to-transparent
                              translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"
@@ -256,10 +256,10 @@ const SocialLinks = () => {
             </div>
             <ExternalLink
               className="w-4 h-4 text-muted group-hover:text-primary ml-auto
-                             opacity-0 group-hover:opacity-100 transition-all duration-300
+                             opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all duration-300
                              transform group-hover:translate-x-0 -translate-x-2"
             />
-            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 pointer-events-none overflow-hidden">
+            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-events-none overflow-hidden">
               <div
                 className="absolute inset-0 bg-gradient-to-r from-transparent via-soft-strong to-transparent
                              translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"

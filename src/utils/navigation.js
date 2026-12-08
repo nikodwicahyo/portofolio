@@ -17,6 +17,17 @@ export function goToSection(navigate, id, { replace = false } = {}) {
         behavior: "smooth",
       });
       try { window.history.replaceState(window.history.state, "", hash); } catch { /* best-effort */ }
+      // Deferred sections above the target expand as their chunks and
+      // images arrive, moving the target mid-scroll. Re-align once they
+      // settle, unless the hash has since moved to another section.
+      [900, 2000].forEach((ms) => {
+        setTimeout(() => {
+          if (window.location.hash !== hash) return;
+          const target = document.getElementById(id);
+          if (!target) return;
+          window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - OFFSET, behavior: "instant" });
+        }, ms);
+      });
       return;
     }
   }
@@ -48,5 +59,8 @@ export function scrollToHash(hash) {
   };
   align();
   const timer = setTimeout(align, 700);
-  return () => clearTimeout(timer);
+  // Deferred sections above the target can still be expanding at 700ms
+  // (chunk plus images), pushing the target down. One late pass settles it.
+  const lateTimer = setTimeout(align, 1800);
+  return () => { clearTimeout(timer); clearTimeout(lateTimer); };
 }

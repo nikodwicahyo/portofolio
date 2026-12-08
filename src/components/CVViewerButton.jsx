@@ -120,7 +120,7 @@ const CVViewerButton = () => {
         disabled={disabled}
         data-aos="fade-up"
         data-aos-duration="800"
-        className="w-full lg:w-auto sm:px-6 py-2 sm:py-3 rounded-lg bg-invert text-invert-text font-medium transition-all duration-300 hover:bg-invert-hover flex items-center justify-center lg:justify-start gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-invert"
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-invert px-6 py-2.5 font-medium text-invert-text transition-all duration-300 hover:bg-invert-hover sm:py-3 lg:w-auto lg:justify-start disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-invert"
       >
         {loading ? (
           <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />

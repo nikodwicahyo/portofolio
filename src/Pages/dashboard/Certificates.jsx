@@ -48,9 +48,22 @@ const CertCard = ({ cert, onDelete }) => {
     }
   }
 
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      handleOpen()
+    }
+  }
+
   return (
     <>
-      <div className="relative group">
+      <div
+        className="relative group"
+        role="button"
+        tabIndex={0}
+        aria-label="View certificate"
+        onKeyDown={handleKeyDown}
+      >
         <div className="relative bg-surface border border-edge rounded-2xl overflow-hidden">
           {!imgLoaded && (
             <div className="w-full aspect-[16/11.5] bg-soft animate-pulse" />
@@ -63,7 +76,7 @@ const CertCard = ({ cert, onDelete }) => {
             >
               <div className="relative">
                 <PDFThumbnail pdfUrl={cert.img} />
-                <div className="absolute top-2 right-2 bg-red-500 text-white px-1.5 py-0.5 rounded text-[10px] font-bold z-[3]">
+                <div className="absolute top-2 right-2 bg-red-700 text-white px-1.5 py-0.5 rounded text-[10px] font-bold z-[3]">
                   PDF
                 </div>
               </div>
@@ -71,7 +84,9 @@ const CertCard = ({ cert, onDelete }) => {
           ) : (
             <img
               src={cert.img}
-              alt="Certificate"
+              width={960}
+              height={690}
+              alt="Certificate preview"
               onLoad={() => setImgLoaded(true)}
               onError={() => setImgLoaded(true)}
               onClick={handleOpen}
@@ -80,13 +95,13 @@ const CertCard = ({ cert, onDelete }) => {
           )}
 
           {imgLoaded && (
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3">
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 flex items-end p-3">
               <button
                 onClick={(e) => {
                   e.stopPropagation()
                   onDelete(cert.id, cert.img)
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/20 border border-red-500/30 text-red-300 text-xs w-full justify-center hover:bg-red-500/30 transition-colors"
+                className="flex min-h-11 items-center gap-1.5 px-3 py-2.5 rounded-lg bg-red-500/20 border border-red-500/30 text-red-300 text-xs w-full justify-center hover:bg-red-500/30 transition-colors"
               >
                 <Trash2 className="w-3 h-3" /> Delete
               </button>
@@ -103,6 +118,7 @@ const CertCard = ({ cert, onDelete }) => {
 
       <ImageViewerModal
         imageUrl={cert.img}
+        imageAlt="Certificate full view"
         isOpen={openImage}
         onClose={() => setOpenImage(false)}
       />
@@ -409,16 +425,19 @@ export default function Certificates() {
               <button
                 onClick={() => goToPage(currentPage - 1)}
                 disabled={currentPage === 1}
-                className="p-2 rounded-lg bg-soft border border-edge text-secondary hover:text-primary hover:bg-soft-strong disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                aria-label="Previous page"
+                className="flex h-11 w-11 items-center justify-center rounded-lg bg-soft border border-edge text-secondary hover:text-primary hover:bg-soft-strong disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
 
               {getPageNumbers().map(page => (
                 <button
                   key={page}
                   onClick={() => goToPage(page)}
-                  className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
+                  aria-label={`Go to page ${page}`}
+                  aria-current={currentPage === page ? 'page' : undefined}
+                  className={`min-w-11 h-11 px-2 rounded-lg text-sm font-medium transition-colors ${
                     currentPage === page
                       ? 'bg-invert text-invert-text'
                       : 'bg-soft border border-edge text-secondary hover:text-primary hover:bg-soft-strong'
@@ -431,9 +450,10 @@ export default function Certificates() {
               <button
                 onClick={() => goToPage(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className="p-2 rounded-lg bg-soft border border-edge text-secondary hover:text-primary hover:bg-soft-strong disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                aria-label="Next page"
+                className="flex h-11 w-11 items-center justify-center rounded-lg bg-soft border border-edge text-secondary hover:text-primary hover:bg-soft-strong disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           )}

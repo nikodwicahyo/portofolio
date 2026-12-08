@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Routes, Route, Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { getSupabase } from '../supabase'
 import Projects from './dashboard/Projects'
@@ -7,7 +7,7 @@ import Comments from './dashboard/Comments'
 import Experiences from './dashboard/Experiences'
 import TechStack from './dashboard/TechStack'
 import CVDocuments from './dashboard/CVDocuments'
-import { FolderGit2, Award, MessageSquare, LogOut, LayoutDashboard, Menu, Briefcase, Boxes, FileText, Sun, Moon, Home } from 'lucide-react'
+import { FolderGit2, Award, MessageSquare, LogOut, LayoutDashboard, Menu, Briefcase, Boxes, FileText, Sun, Moon, Home, X } from 'lucide-react'
 import useTheme from '../hooks/useTheme'
 
 const NAV_ITEMS = [
@@ -23,6 +23,20 @@ export default function Dashboard() {
   const location = useLocation()
   const navigate = useNavigate()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const menuButtonRef = useRef(null)
+
+  // Escape closes the mobile drawer and returns focus to its trigger (R-32).
+  useEffect(() => {
+    if (!sidebarOpen) return undefined
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setSidebarOpen(false)
+        menuButtonRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [sidebarOpen])
   const { theme, toggleTheme } = useTheme()
 
   const handleLogout = async () => {
@@ -54,17 +68,19 @@ export default function Dashboard() {
           <p className="text-sm font-semibold text-primary">Dashboard</p>
           <p className="text-xs text-muted">Admin Panel</p>
         </div>
-      </div>
-
-      {/* Badge */}
-      <div className="shrink-0 px-3 py-2 rounded-full bg-soft border border-edge flex items-center gap-2">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-        <span className="text-primary text-xs font-medium">Portfolio Manager</span>
+        <button
+          type="button"
+          onClick={() => { setSidebarOpen(false); menuButtonRef.current?.focus() }}
+          aria-label="Close navigation menu"
+          className="ml-auto flex h-11 w-11 items-center justify-center rounded-lg text-secondary hover:text-primary hover:bg-soft transition-colors lg:hidden"
+        >
+          <X className="w-5 h-5" aria-hidden="true" />
+        </button>
       </div>
 
       {/* Nav */}
       <nav className="flex flex-col gap-1 flex-1 min-h-0 overflow-y-auto">
-        <p className="text-[10px] text-faint uppercase tracking-widest px-3 mb-2 shrink-0">Menu</p>
+        <p className="text-xs text-muted uppercase tracking-widest px-3 mb-2 shrink-0">Menu</p>
         {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
           const currentPath = location.pathname.replace(/\/$/, '')
           const active = currentPath === to || currentPath.startsWith(to + '/')
@@ -72,8 +88,9 @@ export default function Dashboard() {
             <Link
               key={to}
               to={to}
+              aria-current={active ? 'page' : undefined}
               onClick={() => setSidebarOpen(false)}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 text-sm font-medium shrink-0 ${
+              className={`flex items-center gap-3 min-h-11 px-3 py-2.5 rounded-xl transition-all duration-200 text-sm font-medium shrink-0 ${
                 active
                   ? 'bg-soft-strong border border-edge-strong text-primary'
                   : 'text-secondary hover:text-primary hover:bg-soft border border-transparent'
@@ -93,7 +110,7 @@ export default function Dashboard() {
         <button
           onClick={toggleTheme}
           aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-          className="flex items-center justify-center sm:justify-start gap-3 px-3 py-2.5 rounded-xl text-secondary hover:text-primary hover:bg-soft border border-transparent transition-all duration-200 text-sm"
+          className="flex items-center justify-center sm:justify-start min-h-11 gap-3 px-3 py-2.5 rounded-xl text-secondary hover:text-primary hover:bg-soft border border-transparent transition-all duration-200 text-sm"
         >
           {theme === "dark" ? <Sun className="w-4 h-4 shrink-0" /> : <Moon className="w-4 h-4 shrink-0" />}
           <span className="hidden sm:inline">{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
@@ -104,7 +121,7 @@ export default function Dashboard() {
           to="/"
           onClick={() => setSidebarOpen(false)}
           aria-label="Back to Home"
-          className="flex items-center justify-center sm:justify-start gap-3 px-3 py-2.5 rounded-xl text-secondary hover:text-primary hover:bg-soft border border-transparent transition-all duration-200 text-sm"
+          className="flex items-center justify-center sm:justify-start min-h-11 gap-3 px-3 py-2.5 rounded-xl text-secondary hover:text-primary hover:bg-soft border border-transparent transition-all duration-200 text-sm"
         >
           <Home className="w-4 h-4 shrink-0" />
           <span className="hidden sm:inline">Back to Home</span>
@@ -114,7 +131,7 @@ export default function Dashboard() {
         <button
           onClick={handleLogout}
           aria-label="Sign Out"
-          className="flex items-center justify-center sm:justify-start gap-3 px-3 py-2.5 rounded-xl text-muted hover:text-red-400 hover:bg-red-500/5 border border-transparent hover:border-red-500/15 transition-all duration-200 text-sm"
+          className="flex items-center justify-center sm:justify-start min-h-11 gap-3 px-3 py-2.5 rounded-xl text-muted hover:text-red-400 hover:bg-red-500/5 border border-transparent hover:border-red-500/15 transition-all duration-200 text-sm"
         >
           <LogOut className="w-4 h-4 shrink-0" />
           <span className="hidden sm:inline">Sign Out</span>
@@ -144,8 +161,9 @@ export default function Dashboard() {
 
       {/* Sidebar - mobile drawer */}
       <aside
+        id="dashboard-sidebar-mobile"
         className={`fixed inset-y-0 left-0 z-30 w-60 flex flex-col border-r border-edge bg-sidebar transition-transform duration-300 lg:hidden ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          sidebarOpen ? 'translate-x-0 visible' : '-translate-x-full invisible'
         }`}
       >
         <SidebarContent />
@@ -156,10 +174,14 @@ export default function Dashboard() {
         {/* Mobile topbar */}
         <div className="lg:hidden flex items-center gap-3 px-4 py-3 border-b border-edge bg-sidebar shrink-0">
           <button
+            ref={menuButtonRef}
             onClick={() => setSidebarOpen(true)}
-            className="p-2 rounded-lg border border-edge text-secondary hover:text-primary transition-colors"
+            aria-label="Open navigation menu"
+            aria-expanded={sidebarOpen}
+            aria-controls="dashboard-sidebar-mobile"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-edge text-secondary hover:text-primary transition-colors"
           >
-            <Menu className="w-4 h-4" />
+            <Menu className="w-4 h-4" aria-hidden="true" />
           </button>
           <span className="text-sm font-medium text-primary">Dashboard</span>
         </div>

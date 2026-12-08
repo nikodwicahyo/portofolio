@@ -39,6 +39,13 @@ const Certificate = memo(({ ImgSertif }) => {
     }
   };
 
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      handleOpen();
+    }
+  };
+
   const handleClosePdf = () => setOpenPdf(false);
   const handleCloseImage = () => setOpenImage(false);
 
@@ -48,6 +55,10 @@ const Certificate = memo(({ ImgSertif }) => {
           overlay covers the whole card and would swallow the event. */}
       <Box
         component="div"
+        role="button"
+        tabIndex={0}
+        aria-label="View certificate"
+        onKeyDown={handleKeyDown}
         onMouseEnter={isPdf ? warmPDFViewer : undefined}
         sx={{
           position: "relative",
@@ -67,6 +78,17 @@ const Certificate = memo(({ ImgSertif }) => {
             },
             "& .certificate-image": {
               filter: "contrast(1.05) brightness(1) saturate(1.1)",
+            },
+          },
+          "&:focus-visible": {
+            transform: "translateY(-5px)",
+            boxShadow: "0 12px 24px rgba(0,0,0,0.2)",
+            "& .overlay": {
+              opacity: 1,
+            },
+            "& .hover-content": {
+              transform: "translate(-50%, -50%)",
+              opacity: 1,
             },
           },
         }}
@@ -107,7 +129,7 @@ const Certificate = memo(({ ImgSertif }) => {
                   position: "absolute",
                   top: 8,
                   right: 8,
-                  bgcolor: "#ef4444",
+                  bgcolor: "#b91c1c",
                   color: "white",
                   px: 1,
                   py: 0.3,
@@ -222,6 +244,7 @@ const Certificate = memo(({ ImgSertif }) => {
       {/* Image Modal */}
       <ImageViewerModal
         imageUrl={ImgSertif}
+        imageAlt="Certificate full view"
         isOpen={openImage}
         onClose={handleCloseImage}
       />

@@ -152,7 +152,7 @@ export default function Comments() {
             <button
               key={tab.value}
               onClick={() => setFilter(tab.value)}
-              className={`flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm transition-all duration-200 ${
+              className={`flex items-center gap-1.5 min-h-11 px-3 sm:px-4 py-2.5 rounded-lg text-xs sm:text-sm transition-all duration-200 ${
                 filter === tab.value
                   ? "bg-soft-strong border border-edge-strong text-primary font-medium"
                   : "text-muted hover:text-primary"
@@ -202,15 +202,17 @@ export default function Comments() {
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          aria-label="Search comments"
           placeholder="Search by name or message..."
-          className="w-full bg-soft border border-edge rounded-xl pl-10 pr-10 py-2.5 text-primary placeholder-muted text-sm outline-none focus:border-edge-strong focus:ring-1 focus:ring-edge-strong transition-all"
+          className="min-h-11 w-full bg-soft border border-edge rounded-xl pl-10 pr-14 py-2.5 text-primary placeholder-muted text-sm outline-none focus:border-edge-strong focus:ring-1 focus:ring-edge-strong transition-all"
         />
         {search && (
           <button
             onClick={() => setSearch("")}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-primary transition-colors"
+            aria-label="Clear search"
+            className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-muted hover:text-primary transition-colors"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
       </div>
@@ -257,7 +259,10 @@ export default function Comments() {
                   <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-soft-strong border border-edge flex items-center justify-center shrink-0">
                     <img
                       src={trustedStorageImageUrl(comment.profile_image) || "/default-avatar.jpg"}
-                      alt="Avatar"
+                      width={36}
+                      height={36}
+                      loading="lazy"
+                      alt={`${comment.user_name || "Anonymous"} avatar`}
                       className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover"
                     />
                   </div>
@@ -293,7 +298,8 @@ export default function Comments() {
                       onClick={() => pin(comment.id, !comment.is_pinned)}
                       disabled={pendingId === comment.id}
                       title={comment.is_pinned ? "Unpin" : "Pin"}
-                      className={`p-2 rounded-lg border transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
+                      aria-label={comment.is_pinned ? "Unpin comment" : "Pin comment"}
+                      className={`flex h-11 w-11 items-center justify-center p-2 rounded-lg border transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
                         comment.is_pinned
                           ? "border-edge-strong bg-soft-strong text-primary hover:bg-soft-strong"
                           : "border-edge text-muted hover:text-primary hover:border-edge-strong"
@@ -307,9 +313,10 @@ export default function Comments() {
                     </button>
                     <button
                       onClick={() => remove(comment.id)}
-                      className="p-2 rounded-lg border border-edge text-muted hover:text-red-400 hover:border-red-500/20 hover:bg-red-500/5 transition-all duration-200"
+                      aria-label="Delete comment"
+                      className="flex h-11 w-11 items-center justify-center p-2 rounded-lg border border-edge text-muted hover:text-red-400 hover:border-red-500/20 hover:bg-red-500/5 transition-all duration-200"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -330,9 +337,10 @@ export default function Comments() {
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="p-1.5 rounded-lg border border-edge text-secondary hover:text-primary hover:border-edge-strong disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              aria-label="Previous page"
+              className="flex h-11 w-11 items-center justify-center rounded-lg border border-edge text-secondary hover:text-primary hover:border-edge-strong disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
 
             {/* Page numbers */}
@@ -357,7 +365,9 @@ export default function Comments() {
                   <button
                     key={p}
                     onClick={() => setPage(p)}
-                    className={`min-w-[32px] h-8 px-2 rounded-lg text-xs border transition-all duration-200 ${
+                    aria-label={`Go to page ${p}`}
+                    aria-current={page === p ? "page" : undefined}
+                    className={`min-w-11 h-11 px-2 rounded-lg text-xs border transition-all duration-200 ${
                       page === p
                         ? "bg-invert text-invert-text border-invert font-medium"
                         : "border-edge text-secondary hover:text-primary hover:border-edge-strong"
@@ -371,9 +381,10 @@ export default function Comments() {
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="p-1.5 rounded-lg border border-edge text-secondary hover:text-primary hover:border-edge-strong disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              aria-label="Next page"
+              className="flex h-11 w-11 items-center justify-center rounded-lg border border-edge text-secondary hover:text-primary hover:border-edge-strong disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>

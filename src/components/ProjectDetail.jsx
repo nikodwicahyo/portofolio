@@ -6,7 +6,7 @@ import {
   ExternalLink,
   Github,
   Code2,
-  Star,
+  ListChecks,
   ChevronRight,
   Layers,
   Layout,
@@ -55,7 +55,7 @@ const FeatureItem = ({ feature }) => {
   return (
     <li className="group flex items-start space-x-3 p-2.5 md:p-3.5 rounded-xl hover:bg-soft transition-all duration-300 border border-transparent hover:border-edge">
       <div className="relative mt-2">
-        <div className="relative w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-zinc-400 group-hover:bg-primary group-hover:scale-125 transition-transform duration-300" />
+        <div className="relative w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-muted group-hover:bg-primary group-hover:scale-125 transition-transform duration-300" aria-hidden="true" />
       </div>
       <span className="text-sm md:text-base text-primary group-hover:text-primary transition-colors">
         {feature}
@@ -81,7 +81,7 @@ const ProjectStats = ({ project }) => {
           <div className="text-lg md:text-xl font-semibold text-primary">
             {techStackCount}
           </div>
-          <div className="text-[10px] md:text-xs text-muted">
+          <div className="text-xs text-muted">
             Total Technology
           </div>
         </div>
@@ -98,7 +98,7 @@ const ProjectStats = ({ project }) => {
           <div className="text-lg md:text-xl font-semibold text-primary">
             {featuresCount}
           </div>
-          <div className="text-[10px] md:text-xs text-muted">
+          <div className="text-xs text-muted">
             Key Features
           </div>
         </div>
@@ -236,7 +236,7 @@ const ProjectDetails = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-bg flex items-center justify-center">
+      <div className="min-h-dvh bg-bg flex items-center justify-center">
         <div className="text-center space-y-6 animate-fadeIn">
           <div className="w-16 h-16 md:w-24 md:h-24 mx-auto border-4 border-edge-strong border-t-primary rounded-full animate-spin" />
           <h2 className="text-xl md:text-3xl font-bold text-primary">
@@ -249,7 +249,7 @@ const ProjectDetails = () => {
 
   if (!project) {
     return (
-      <div className="min-h-screen bg-bg flex items-center justify-center">
+      <div className="min-h-dvh bg-bg flex items-center justify-center">
         <div className="text-center space-y-6 animate-fadeIn">
           <div className="w-16 h-16 md:w-24 md:h-24 mx-auto rounded-full bg-soft flex items-center justify-center">
             <Code2 className="w-8 h-8 md:w-12 md:h-12 text-muted" />
@@ -285,14 +285,14 @@ const ProjectDetails = () => {
           content={
             project.description
               ? project.description.slice(0, 155)
-              : `Project ${project.title} by Niko Dwicahyo Widiyanto — Full-Stack Web Developer and AI Engineer.`
+              : `Project ${project.title} by Niko Dwicahyo Widiyanto: Full-Stack Web Developer and AI Engineer.`
           }
         />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href={projectUrl} />
         <meta
           property="og:title"
-          content={`${project.title} — Niko Dwicahyo Widiyanto`}
+          content={`${project.title} | Niko Dwicahyo Widiyanto`}
         />
         <meta
           property="og:description"
@@ -317,19 +317,19 @@ const ProjectDetails = () => {
         })}</script>
       </Helmet>
 
-      <div className="min-h-screen bg-bg px-[2%] sm:px-0 relative overflow-hidden">
+      <div className="min-h-dvh bg-bg px-[2%] sm:px-0 relative overflow-hidden">
         <div className="relative">
           <div className="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-16">
             <div className="flex items-center space-x-2 md:space-x-4 mb-8 md:mb-12 animate-fadeIn">
               <button
                 onClick={goBack}
-                className="group inline-flex items-center space-x-1.5 md:space-x-2 px-3 md:px-5 py-2 md:py-2.5 bg-soft rounded-xl text-primary hover:bg-soft-strong transition-all duration-300 border border-edge hover:border-edge-strong text-sm md:text-base"
+                className="group inline-flex min-h-11 items-center space-x-1.5 md:space-x-2 px-3 md:px-5 py-2.5 bg-soft rounded-xl text-primary hover:bg-soft-strong transition-all duration-300 border border-edge hover:border-edge-strong text-sm md:text-base"
               >
                 <ArrowLeft className="w-4 h-4 md:w-5 md:h-5 group-hover:-translate-x-1 transition-transform" />
                 <span>Back</span>
               </button>
-              <div className="flex items-center space-x-1 md:space-x-2 text-sm md:text-base text-muted">
-                <span>Projects</span>
+              <div className="flex min-w-0 items-center space-x-1 md:space-x-2 text-sm md:text-base text-muted">
+                <a href="/#Portofolio" className="shrink-0 transition-colors hover:text-primary">Projects</a>
                 <ChevronRight className="w-3 h-3 md:w-4 md:h-4" />
                 <span className="text-primary truncate">{project.title}</span>
               </div>
@@ -346,7 +346,7 @@ const ProjectDetails = () => {
                   </div>
                 </div>
 
-                <div className="prose prose-invert max-w-none">
+                <div className="max-w-none">
                   <p className="text-base md:text-lg text-secondary leading-relaxed">
                     {project.description}
                   </p>
@@ -376,10 +376,10 @@ const ProjectDetails = () => {
                 </div>
 
                 <div className="space-y-4 md:space-y-6">
-                  <h3 className="text-lg md:text-xl font-semibold text-primary mt-[3rem] md:mt-0 flex items-center gap-2 md:gap-3">
-                    <Code2 className="w-4 h-4 md:w-5 md:h-5 text-secondary" />
+                  <h2 className="text-lg md:text-xl font-semibold text-primary mt-[3rem] md:mt-0 flex items-center gap-2 md:gap-3">
+                    <Code2 className="w-4 h-4 md:w-5 md:h-5 text-secondary" aria-hidden="true" />
                     Technologies Used
-                  </h3>
+                  </h2>
                   {project.tech_stack && project.tech_stack.length > 0 ? (
                     <div className="flex flex-wrap gap-2 md:gap-3">
                       {(project.tech_stack || []).map((tech, index) => (
@@ -387,7 +387,7 @@ const ProjectDetails = () => {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-sm md:text-base text-muted opacity-50">
+                    <p className="text-sm md:text-base text-muted">
                       No technologies added.
                     </p>
                   )}
@@ -397,6 +397,13 @@ const ProjectDetails = () => {
               <div className="space-y-6 md:space-y-10 animate-slideInRight">
                 <div className="relative rounded-2xl overflow-hidden border border-edge shadow-2xl group">
                   <div className="absolute inset-0 bg-gradient-to-t from-bg via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                  <button
+                    type="button"
+                    disabled={!project.img}
+                    onClick={() => project.img && setLightbox(true)}
+                    aria-label={`View full-size image: ${project.title}`}
+                    className="block w-full cursor-zoom-in disabled:cursor-default"
+                  >
                   <img
                     src={projectDetailUrl(project.img)}
                     srcSet={projectSrcSet(project.img, [960, 1280, 1600])}
@@ -404,7 +411,6 @@ const ProjectDetails = () => {
                     alt={project.title}
                     loading="eager"
                     decoding="async"
-                    onClick={() => project.img && setLightbox(true)}
                     onError={(e) => {
                       // Resilient: transform endpoint unavailable → original URL.
                       const t = e.currentTarget;
@@ -413,17 +419,18 @@ const ProjectDetails = () => {
                         t.src = project.img;
                       }
                     }}
-                    className="w-full h-auto block cursor-zoom-in"
+                    className="w-full h-auto block"
 
                   />
+                  </button>
                   <div className="absolute inset-0 border-2 border-transparent group-hover:border-edge transition-colors duration-300 rounded-2xl pointer-events-none" />
                 </div>
 
                 <div className="bg-soft rounded-2xl p-8 border border-edge space-y-6 hover:border-edge-strong transition-colors duration-300 group">
-                  <h3 className="text-xl font-semibold text-primary flex items-center gap-3">
-                    <Star className="w-5 h-5 text-yellow-400 group-hover:rotate-[20deg] transition-transform duration-300" />
+                  <h2 className="text-xl font-semibold text-primary flex items-center gap-3">
+                    <ListChecks className="w-5 h-5 text-primary" aria-hidden="true" />
                     Key Features
-                  </h3>
+                  </h2>
                   {(project.features || []).length > 0 ? (
                     <ul className="list-none space-y-2">
                       {(project.features || []).map((feature, index) => (
@@ -431,7 +438,7 @@ const ProjectDetails = () => {
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-muted opacity-50">
+                    <p className="text-muted">
                       No features added.
                     </p>
                   )}
@@ -444,6 +451,7 @@ const ProjectDetails = () => {
       {project.img && (
         <ImageViewerModal
           imageUrl={fullHdUrl(project.img)}
+          imageAlt={`${project.title} full view`}
           isOpen={lightbox}
           onClose={() => setLightbox(false)}
         />

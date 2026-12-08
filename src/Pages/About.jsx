@@ -19,7 +19,7 @@ const Header = memo(() => (
       </h2>
     </div>
     <p 
-      className="mt-2 text-secondary max-w-2xl mx-auto text-base sm:text-lg"
+      className="mt-2 text-secondary max-w-2xl mx-auto text-xs sm:text-sm md:text-base"
       data-aos="zoom-in-up"
       data-aos-duration="800"
     >
@@ -58,7 +58,7 @@ const StatCard = memo(({ icon: Icon, value, label, description, animation }) => 
     <div className="relative z-10 bg-surface rounded-2xl p-6 border border-edge transition-all duration-300 hover:border-edge-strong hover:bg-elevated h-full flex flex-col justify-between">
       <div className="flex items-center justify-between mb-4">
         <div className="w-16 h-16 rounded-full flex items-center justify-center bg-soft border border-edge">
-          <Icon className="w-8 h-8 text-primary" />
+          <Icon className="w-8 h-8 text-primary" aria-hidden="true" />
         </div>
         <span 
           className="text-4xl font-bold text-primary"
@@ -66,7 +66,7 @@ const StatCard = memo(({ icon: Icon, value, label, description, animation }) => 
           data-aos-duration="1500"
           data-aos-anchor-placement="top-bottom"
         >
-          {value}
+          {value === 0 || value === "0" ? "…" : value}
         </span>
       </div>
 
@@ -88,7 +88,7 @@ const StatCard = memo(({ icon: Icon, value, label, description, animation }) => 
           >
             {description}
           </p>
-          <ArrowUpRight className="w-4 h-4 text-muted group-hover:text-primary transition-colors" />
+          <ArrowUpRight className="w-4 h-4 text-muted group-hover:text-primary transition-colors" aria-hidden="true" />
         </div>
       </div>
     </div>
@@ -253,7 +253,7 @@ const AboutPage = () => {
             </h2>
             
             <p 
-              className="text-xs sm:text-sm lg:text-base text-secondary leading-relaxed text-justify pb-4 sm:pb-0"
+              className="text-sm sm:text-base text-secondary leading-relaxed text-justify pb-4 sm:pb-0"
               data-aos="fade-right"
               data-aos-duration="1500"
             >
@@ -278,7 +278,7 @@ const AboutPage = () => {
       >
         <div className="relative flex items-start gap-3">
           <div className="text-muted mt-0.5">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h4v10h-10z"/>
             </svg>
           </div>
@@ -290,14 +290,14 @@ const AboutPage = () => {
 
             <div className="flex flex-col lg:flex-row items-center lg:items-start gap-4 lg:gap-4 lg:px-0 w-full">
               <CVViewerButton />
-              <a href="#Portofolio" onClick={() => goToPortfolioTab(1)} className="w-full lg:w-auto">
-              <button 
+              <a
+                href="#Portofolio"
+                onClick={() => goToPortfolioTab(1)}
                 data-aos="fade-up"
                 data-aos-duration="1000"
-                className="w-full lg:w-auto sm:px-6 py-2 sm:py-3 rounded-lg border border-edge-strong text-primary font-medium transition-all duration-300 hover:bg-soft-strong flex items-center justify-center lg:justify-start gap-2"
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-edge-strong px-6 py-2.5 font-medium text-primary transition-all duration-300 hover:bg-soft-strong sm:py-3 lg:w-auto lg:justify-start"
               >
-                <Code className="w-4 h-4 sm:w-5 sm:h-5" /> View Projects
-              </button>
+                <Code className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" /> View Projects
               </a>
             </div>
           </div>

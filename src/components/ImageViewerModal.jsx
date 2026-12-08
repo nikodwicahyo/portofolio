@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Modal, IconButton, Box, Backdrop } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
-const ImageViewerModal = ({ imageUrl, isOpen, onClose }) => {
+const ImageViewerModal = ({ imageUrl, imageAlt = "Full view image", isOpen, onClose }) => {
   useEffect(() => {
     if (!isOpen) return;
 
@@ -60,15 +60,16 @@ const ImageViewerModal = ({ imageUrl, isOpen, onClose }) => {
           maxHeight: "90vh",
           m: 0,
           p: 0,
-          outline: "none",
-          "&:focus": {
-            outline: "none",
+          "&:focus-visible": {
+            outline: "2px solid #ffffff",
+            outlineOffset: 2,
           },
         }}
       >
         {/* Close Button */}
         <IconButton
           onClick={onClose}
+          aria-label="Close image viewer"
           sx={{
             position: "absolute",
             right: 16,
@@ -84,13 +85,13 @@ const ImageViewerModal = ({ imageUrl, isOpen, onClose }) => {
           }}
           size="large"
         >
-          <CloseIcon sx={{ fontSize: 24 }} />
+          <CloseIcon sx={{ fontSize: 24 }} aria-hidden="true" />
         </IconButton>
 
         {/* Modal Image */}
         <img
           src={imageUrl}
-          alt="Certificate Full View"
+          alt={imageAlt}
           style={{
             display: "block",
             maxWidth: "100%",

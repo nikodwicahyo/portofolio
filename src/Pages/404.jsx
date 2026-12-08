@@ -11,7 +11,7 @@ export default function NotFoundPage() {
     } catch { navigate('/'); }
   };
   return (
-    <div className="min-h-screen bg-bg flex items-center justify-center px-4">
+    <div className="min-h-dvh bg-bg flex items-center justify-center px-4">
       <div className="text-center">
         <div className="mb-8">
           <h1 className="text-9xl font-bold text-primary mb-4">404</h1>

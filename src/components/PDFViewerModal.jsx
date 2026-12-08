@@ -384,7 +384,7 @@ const PDFViewerModal = ({ pdfUrl, isOpen, onClose, showDownload, filename = "doc
     >
       <Box
         sx={{
-          position: "relative", width: "95vw", height: "95vh", maxWidth: "100%", maxHeight: "100%",
+          position: "relative", width: "95vw", height: "95dvh", maxWidth: "100%", maxHeight: "100%",
           bgcolor: "var(--elevated)", borderRadius: 2, overflow: "hidden", display: "flex", flexDirection: "column",
         }}
       >
@@ -395,16 +395,16 @@ const PDFViewerModal = ({ pdfUrl, isOpen, onClose, showDownload, filename = "doc
             borderBottom: "1px solid var(--edge)", shrink: 0,
           }}
         >
-          <Typography variant="h6" sx={{ color: "var(--primary)", fontWeight: 600 }} noWrap>
+          <Typography id="pdf-viewer-modal-title" variant="h6" sx={{ color: "var(--primary)", fontWeight: 600 }} noWrap>
             {title || "PDF Viewer"}
           </Typography>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             {showDownload && (
-              <IconButton onClick={handleDownload} title={downloading ? "Downloading..." : "Download PDF"} disabled={downloading}
+              <IconButton onClick={handleDownload} title={downloading ? "Downloading..." : "Download PDF"} aria-label={downloading ? "Downloading" : "Download PDF"} disabled={downloading}
                 sx={{ color: "var(--primary)", bgcolor: "var(--soft-strong)", "&:hover": { bgcolor: "var(--edge-strong)" }, opacity: downloading ? 0.5 : 1 }} size="large"
               ><DownloadIcon /></IconButton>
             )}
-            <IconButton onClick={onClose}
+            <IconButton onClick={onClose} aria-label="Close PDF viewer"
               sx={{ color: "var(--primary)", bgcolor: "var(--soft-strong)", "&:hover": { bgcolor: "var(--edge-strong)" } }} size="large"
             ><CloseIcon /></IconButton>
           </Box>
@@ -415,7 +415,7 @@ const PDFViewerModal = ({ pdfUrl, isOpen, onClose, showDownload, filename = "doc
             <IconButton
               size="small"
               onClick={() => setOverviewOpen(true)}
-              title="Show overview"
+              title="Show overview" aria-label="Show page overview"
               sx={{
                 position: "absolute", top: 8, left: 8, zIndex: 10,
                 color: "var(--primary)", bgcolor: "var(--elevated)",
@@ -434,7 +434,7 @@ const PDFViewerModal = ({ pdfUrl, isOpen, onClose, showDownload, filename = "doc
               <IconButton
                 size="small"
                 onClick={() => setOverviewOpen(false)}
-                title="Hide overview"
+                title="Hide overview" aria-label="Hide page overview"
                 sx={{
                   position: "sticky", top: 0, zIndex: 1, alignSelf: "flex-start", mb: 0.5,
                   color: "var(--primary)", bgcolor: "var(--elevated)", "&:hover": { bgcolor: "var(--soft-strong)" },
@@ -443,7 +443,17 @@ const PDFViewerModal = ({ pdfUrl, isOpen, onClose, showDownload, filename = "doc
               {thumbnails.map((src, i) => (
                 <Box
                   key={i}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Go to page ${i + 1}`}
+                  aria-current={visiblePage === i + 1 ? "page" : undefined}
                   onClick={() => scrollToPage(i + 1)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      scrollToPage(i + 1);
+                    }
+                  }}
                   sx={{
                     width: "100%", cursor: "pointer", borderRadius: 1, overflow: "hidden",
                     border: visiblePage === i + 1 ? "2px solid var(--primary)" : "2px solid transparent",
@@ -452,7 +462,7 @@ const PDFViewerModal = ({ pdfUrl, isOpen, onClose, showDownload, filename = "doc
                     "&:hover": { opacity: 1, borderColor: visiblePage === i + 1 ? "var(--primary)" : "var(--edge-strong)" },
                   }}
                 >
-                  <img src={src} alt={`Page ${i + 1}`} style={{ width: "100%", display: "block" }} />
+                  <img src={src} alt="" style={{ width: "100%", display: "block" }} />
                   <Typography sx={{ textAlign: "center", fontSize: 11, color: "var(--secondary)", py: 0.3 }}>
                     {i + 1}
                   </Typography>
@@ -490,11 +500,16 @@ const PDFViewerModal = ({ pdfUrl, isOpen, onClose, showDownload, filename = "doc
           }}
         >
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <IconButton size="small" onClick={handleZoomOut} title="Zoom Out (Ctrl+-)"
+            <IconButton size="small" onClick={handleZoomOut} title="Zoom Out (Ctrl+-)" aria-label="Zoom out"
               sx={{ color: "var(--primary)", "&:hover": { bgcolor: "var(--soft-strong)" } }}
             ><ZoomOutIcon fontSize="small" /></IconButton>
 
             <Box
+              component="button"
+              type="button"
+              aria-haspopup="true"
+              aria-expanded={Boolean(anchorEl)}
+              aria-label="Zoom level menu"
               onClick={(e) => setAnchorEl(e.currentTarget)}
               sx={{
                 display: "flex", alignItems: "center", gap: 0.3, cursor: "pointer",
@@ -523,19 +538,19 @@ const PDFViewerModal = ({ pdfUrl, isOpen, onClose, showDownload, filename = "doc
               ))}
             </Menu>
 
-            <IconButton size="small" onClick={handleZoomIn} title="Zoom In (Ctrl++)"
+            <IconButton size="small" onClick={handleZoomIn} title="Zoom In (Ctrl++)" aria-label="Zoom in"
               sx={{ color: "var(--primary)", "&:hover": { bgcolor: "var(--soft-strong)" } }}
             ><ZoomInIcon fontSize="small" /></IconButton>
-            <IconButton size="small" onClick={() => setZoom(null)} title="Fit width (Ctrl+0)"
+            <IconButton size="small" onClick={() => setZoom(null)} title="Fit width (Ctrl+0)" aria-label="Fit width"
               sx={{ color: "var(--primary)", "&:hover": { bgcolor: "var(--soft-strong)" }, ml: 0.5 }}
             ><FitScreenIcon fontSize="small" /></IconButton>
-            <IconButton size="small" onClick={() => setRotation(r => (r + 90) % 360)} title="Rotate (R)"
+            <IconButton size="small" onClick={() => setRotation(r => (r + 90) % 360)} title="Rotate (R)" aria-label="Rotate right"
               sx={{ color: "var(--primary)", "&:hover": { bgcolor: "var(--soft-strong)" }, ml: 0.5 }}
             ><RotateRightIcon fontSize="small" /></IconButton>
           </Box>
 
           <Typography sx={{ color: "var(--primary)", fontSize: 14 }}>
-            Page {visiblePage} of {numPages || "—"}
+            Page {visiblePage} of {numPages > 0 ? numPages : "…"}
           </Typography>
         </Box>
       </Box>

@@ -32,9 +32,12 @@ html:not(.light) .hero-video--fallback {
 	--soft-strong: rgba(255, 255, 255, 0.1);
 	--primary: #fafafa;
 	--secondary: #a1a1aa;
-	/* 4.68:1 on --bg (AA for body text); was 4.11 with #71717a. */
-	--muted: #7a7a83;
-	--faint: #52525b;
+	/* AA on the worst surface: #8a8a94 is 5.18:1 on --elevated. */
+	--muted: #8a8a94;
+	--faint: #85858f;
+	--focus: #fafafa;
+	--status: #34d399;
+	--danger: #f87171;
 	--invert: #ffffff;
 	--invert-text: #09090b;
 	--invert-hover: #e4e4e7;
@@ -60,8 +63,11 @@ html.light {
 	--soft-strong: rgba(0, 0, 0, 0.08);
 	--primary: #18181b;
 	--secondary: #52525b;
-	--muted: #71717a;
-	--faint: #a1a1aa;
+	--muted: #6e6e76;
+	--faint: #64646c;
+	--focus: #18181b;
+	--status: #059669;
+	--danger: #b91c1c;
 	--invert: #18181b;
 	--invert-text: #fafafa;
 	--invert-hover: #27272a;
@@ -90,6 +96,17 @@ body {
 	overflow-x: hidden;
 	background: var(--bg);
 	scroll-behavior: smooth;
+	/* Keeps anchored sections and keyboard focus clear of the fixed navbar. */
+	scroll-padding-top: 4.5rem;
+}
+
+body {
+	touch-action: manipulation;
+}
+
+img,
+video {
+	max-width: 100%;
 }
 
 
@@ -164,16 +181,11 @@ body {
   inset: -6px;
   border-radius: 9999px;
   border: 1px solid var(--edge-strong);
-  animation: timelinePing 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
-@keyframes timelinePing {
-  0% { transform: scale(0.7); opacity: 0.9; }
-  75%, 100% { transform: scale(1.5); opacity: 0; }
-}
-/* Glass card with top-edge sheen; hover lift handled in JSX */
+/* Card surface with top-edge sheen; hover lift handled in JSX. No blur:
+   glass is reserved for modal overlays, one element at a time (R-10). */
 .exp-glass {
   background: linear-gradient(to bottom, var(--elevated), var(--surface));
-  backdrop-filter: blur(12px);
 }
 .exp-glass::before {
   content: "";
@@ -257,11 +269,54 @@ body {
   color: var(--primary) !important;
 }
 
-/* A11y: visible keyboard focus everywhere (mouse clicks unaffected). */
+/* A11y: visible keyboard focus everywhere (mouse clicks unaffected).
+   --focus is a solid theme color: the old translucent edge ring measured
+   about 1.6:1 against its background, below the 3:1 non-text bar. */
 :focus-visible {
-  outline: 2px solid var(--edge-strong);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* R-39 affordances, set once: interactive elements show a pointer cursor
+   (Tailwind preflight resets buttons to the default arrow). */
+a[href],
+button:not(:disabled),
+summary,
+select,
+label[for],
+label:has(input, textarea, select),
+[role="button"],
+[role="tab"],
+[role="switch"],
+[role="link"],
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+}
+
+/* Form fields pair `focus:outline-none` with a Tailwind ring below the
+   contrast bar. The strong outline above covers keyboard focus; this
+   retcolors the mouse-focus ring to the same solid focus token. */
+:is(input, textarea, select):focus {
+  --tw-ring-color: var(--focus);
+}
+
+/* Tailwind red-400/red-300 pass on dark surfaces but fail AA on light ones
+   (2.65:1). In the light theme they resolve to the danger token instead. */
+html.light .text-red-400,
+html.light .text-red-300 {
+  color: var(--danger);
+}
+html.light .hover\:text-red-400:hover {
+  color: var(--danger);
 }
 
 /* Route transition (CSS-only; the entry no longer ships framer-motion). */
@@ -325,4 +380,25 @@ body {
 /* Same soft glow as the old blurred disc, without the filter pass. */
 .ambient-glow {
   background: radial-gradient(60rem 60rem at 50% -20%, var(--glow), transparent 70%);
+}
+
+/* Reduced motion: non-essential animation and transitions stop, smooth
+   scrolling is off, and AOS reveal states are pinned visible so content is
+   never hidden behind an animation that will not run. Loading spinners
+   keep their shape (the 0.01ms duration freezes the rotation in place). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
+  [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

@@ -4,9 +4,9 @@ import { Link } from "react-router-dom";
 
 const ThankYouPage = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
+    <div className="min-h-dvh flex items-center justify-center px-4">
       <Helmet>
-        <title>Thank You — Niko Dwicahyo Widiyanto</title>
+        <title>Thank You | Niko Dwicahyo Widiyanto</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       <div className="text-center">

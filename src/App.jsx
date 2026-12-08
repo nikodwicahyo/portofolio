@@ -165,8 +165,8 @@ function App() {
   }, [navigate]);
 
   useEffect(() => {
-    // Reveal on every pass (as before), independent of the OS motion setting:
-    // the reveals are the site's intended look.
+    // Reveals run on every pass. The CSS `prefers-reduced-motion` block in
+    // index.css neutralizes them for visitors who opt out of motion.
     AOS.init({ once: false, offset: 10 });
     let refreshTimer;
     const onResize = () => {

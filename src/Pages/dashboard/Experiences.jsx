@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { getSupabase } from "../../supabase";
 import { validateImageFile, removeImage } from "../../services/storage.js";
 import { toStorageKey } from "../../utils/storageKey";
@@ -31,21 +31,25 @@ const InputField = ({
   placeholder,
   type = "text",
   required = false,
-}) => (
-  <div className="space-y-1.5">
-    <label className="text-xs text-secondary uppercase tracking-wider font-medium">
-      {label}
-    </label>
-    <input
-      type={type}
-      value={value}
-      onChange={onChange}
-      placeholder={placeholder}
-      required={required}
-      className="w-full bg-soft border border-edge rounded-xl px-4 py-2.5 text-primary placeholder-muted text-sm outline-none focus:border-edge-strong focus:ring-1 focus:ring-edge-strong transition-all"
-    />
-  </div>
-);
+}) => {
+  const id = useId();
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="text-xs text-secondary uppercase tracking-wider font-medium">
+        {label}
+      </label>
+      <input
+        id={id}
+        type={type}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        required={required}
+        className="min-h-11 w-full bg-soft border border-edge rounded-xl px-4 py-2.5 text-primary placeholder-muted text-sm outline-none focus:border-edge-strong focus:ring-1 focus:ring-edge-strong transition-all"
+      />
+    </div>
+  );
+};
 
 const SkeletonCard = () => (
   <div className="relative">
@@ -133,13 +137,13 @@ const ExperienceCard = ({ experience, onDelete, onEdit }) => {
         <div className="mt-auto flex justify-end gap-2 pt-2 border-t border-edge">
           <button
             onClick={() => onEdit(experience)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-edge-strong text-primary hover:bg-soft-strong text-xs transition-colors"
+            className="flex items-center gap-1.5 min-h-11 px-3 py-2.5 rounded-lg border border-edge-strong text-primary hover:bg-soft-strong text-xs transition-colors"
           >
             <Pencil className="w-3 h-3" /> Edit
           </button>
           <button
             onClick={() => onDelete(experience.id)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/20 text-red-400 hover:bg-red-500/10 text-xs transition-colors"
+            className="flex items-center gap-1.5 min-h-11 px-3 py-2.5 rounded-lg border border-red-500/20 text-red-400 hover:bg-red-500/10 text-xs transition-colors"
           >
             <Trash2 className="w-3 h-3" /> Delete
           </button>
@@ -149,32 +153,44 @@ const ExperienceCard = ({ experience, onDelete, onEdit }) => {
   );
 };
 
-const Modal = ({ title, onClose, children }) => (
-  <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
-    <div
-      className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-      onClick={onClose}
-    />
-    <div
-      className="relative z-10 w-full max-w-2xl flex flex-col"
-      style={{ maxHeight: "calc(100vh - 24px)" }}
-    >
-      <div className="relative bg-elevated border border-edge rounded-2xl flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-edge shrink-0">
-          <h2 className="text-base font-semibold text-primary">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1 text-muted hover:text-primary transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+const Modal = ({ title, onClose, children }) => {
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={title}>
+      <div
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        onClick={onClose}
+      />
+      <div
+        className="relative z-10 w-full max-w-2xl flex flex-col"
+        style={{ maxHeight: "calc(100dvh - 24px)" }}
+      >
+        <div className="relative bg-elevated border border-edge rounded-2xl flex flex-col overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-edge shrink-0">
+            <h2 className="text-base font-semibold text-primary">{title}</h2>
+            <button
+              autoFocus
+              type="button"
+              onClick={onClose}
+              aria-label="Close dialog"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:text-primary transition-colors"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="overflow-y-auto flex-1">{children}</div>
         </div>
-        <div className="overflow-y-auto flex-1">{children}</div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 const ExperienceForm = ({
   initial,
@@ -266,10 +282,11 @@ const ExperienceForm = ({
         />
 
         <div className="sm:col-span-2 space-y-1.5">
-          <label className="text-xs text-secondary uppercase tracking-wider font-medium">
+          <label htmlFor="experience-description" className="text-xs text-secondary uppercase tracking-wider font-medium">
             Description
           </label>
           <textarea
+            id="experience-description"
             value={form.description}
             onChange={set("description")}
             placeholder="Describe your responsibilities and achievements..."
@@ -316,12 +333,12 @@ const ExperienceForm = ({
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-2 rounded-xl border border-edge text-secondary hover:text-primary text-sm transition-colors"
+          className="min-h-11 px-4 py-2.5 rounded-xl border border-edge text-secondary hover:text-primary text-sm transition-colors"
         >
           Cancel
         </button>
         <button type="submit" disabled={uploading} className="relative group/s">
-          <div className="relative flex items-center gap-2 px-5 py-2 bg-invert text-invert-text rounded-xl hover:bg-invert-hover transition-colors">
+          <div className="relative flex min-h-11 items-center gap-2 px-5 py-2.5 bg-invert text-invert-text rounded-xl hover:bg-invert-hover transition-colors">
             {uploading ? (
               <div className="w-4 h-4 border-2 border-black/20 border-t-black rounded-full animate-spin" />
             ) : (

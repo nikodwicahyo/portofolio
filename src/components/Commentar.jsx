@@ -81,6 +81,8 @@ const Comment = memo(({ comment, formatDate, isPinned = false }) => {
             {avatar ? (
                 <img
                     src={avatar}
+                    width={40}
+                    height={40}
                     alt={`${comment.user_name}'s profile`}
                     className={`w-10 h-10 rounded-full object-cover border-2 flex-shrink-0  ${
                         isPinned ? 'border-edge-strong' : 'border-edge-strong'
@@ -151,31 +153,33 @@ const CommentForm = memo(({ onSubmit, isSubmitting }) => {
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2" data-aos="fade-up" data-aos-duration="1000">
-                <label className="block text-sm font-medium text-primary">
-                    Name <span className="text-red-400">*</span>
+                <label htmlFor="comment-name" className="block text-sm font-medium text-primary">
+                    Name <span className="text-red-400" aria-hidden="true">*</span>
                 </label>
                 <input
+                    id="comment-name"
                     type="text"
                     value={userName}
                     onChange={(e) => setUserName(e.target.value)}
+                    placeholder="e.g. Maria Santos"
                      maxLength={MAX_NAME}
-                    placeholder="Enter your name"
                     className="w-full p-3 rounded-xl bg-soft border border-edge text-primary placeholder-muted focus:outline-none focus:border-edge-strong focus:ring-2 focus:ring-edge-strong transition-all"
                     required
                 />
             </div>
 
             <div className="space-y-2" data-aos="fade-up" data-aos-duration="1200">
-                <label className="block text-sm font-medium text-primary">
-                    Message <span className="text-red-400">*</span>
+                <label htmlFor="comment-message" className="block text-sm font-medium text-primary">
+                    Message <span className="text-red-400" aria-hidden="true">*</span>
                 </label>
                 <textarea
+                    id="comment-message"
                     ref={textareaRef}
                     value={newComment}
                      maxLength={MAX_BODY}
 
                     onChange={handleTextareaChange}
-                    placeholder="Write your message here..."
+                    placeholder="Type your comment here..."
                     className="w-full p-4 rounded-xl bg-soft border border-edge text-primary placeholder-muted focus:outline-none focus:border-edge-strong focus:ring-2 focus:ring-edge-strong transition-all resize-none min-h-[120px]"
                     required
                 />
@@ -327,6 +331,7 @@ const Komentar = () => {
             <div className="p-6 space-y-6">
                 {error && (
                     <div
+                        role="alert"
                         className="flex items-center gap-2 p-4 text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl"
                         data-aos="fade-in"
                     >
@@ -342,7 +347,10 @@ const Komentar = () => {
                     />
                 </div>
                 <div
-                    className="space-y-4 h-[500px] overflow-y-auto overflow-x-hidden pt-1 pr-1"
+                    role="region"
+                    tabIndex={0}
+                    aria-label="Previous comments"
+                    className="space-y-4 h-[580px] overflow-y-auto overflow-x-hidden pt-1 pr-1"
                     data-aos="fade-up"
                     data-aos-delay="200"
                 >

@@ -13,14 +13,14 @@ const Footer = () => {
           Niko Dwicahyo Widiyanto
         </span>
         <span className="block text-xs pb-4 text-muted text-center">
-          Jakarta, Indonesia
+          Depok, Indonesia
         </span>
         {/* Hidden admin entry: invisible until hover/focus. Entry only — auth enforced by route + RLS. */}
         <button
           type="button"
           onClick={() => goAdmin(navigate)}
           aria-label="Admin login"
-          className="absolute bottom-0 right-1 flex h-10 w-10 items-center justify-center opacity-0 transition-opacity hover:opacity-100 focus-visible:opacity-100"
+          className="absolute bottom-0 right-1 flex h-11 w-11 items-center justify-center opacity-0 transition-opacity hover:opacity-100 focus-visible:opacity-100"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-faint" />
         </button>
