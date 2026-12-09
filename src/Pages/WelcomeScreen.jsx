@@ -1,70 +1,94 @@
-import { useState, useEffect, useRef } from 'react';
+import { Fragment, useState, useEffect, useRef } from 'react';
 import { Code2, Github, Globe, User } from 'lucide-react';
 
-const TypewriterEffect = ({ text }) => {
-  const [displayText, setDisplayText] = useState('');
-  
-  useEffect(() => {
-    let index = 0;
-    const timer = setInterval(() => {
-      if (index <= text.length) {
-        setDisplayText(text.slice(0, index));
-        index++;
-      } else {
-        clearInterval(timer);
-      }
-    }, 130);
-    
-    return () => clearInterval(timer);
-  }, [text]);
-
-  return (
-    <span className="inline-block">
-      {displayText}
-      <span className="animate-pulse">|</span>
-    </span>
-  );
-};
+// Splash timeline (ms from first paint). Entrance and typing are CSS
+// animations (index.css: splashIn / splashType), so they start at paint
+// with no JS gate; JS only fires the exit and the skip. Keep
+// SPLASH_EXIT_MS in sync with the .splash-out duration in index.css
+// (scripts/welcomeSplash.test.mjs guards it). Purpose of the sequence:
+// icons slide in, each word follows, the handle types out, then a beat
+// where the whole message is readable before the exit. Total 3000ms.
+const ICON_STEP_MS = 100;
+const WORD_BASE_MS = 200;
+const WORD_STEP_MS = 110;
+const PILL_DELAY_MS = 950;
+const TYPE_DELAY_MS = 1300;
+const TYPE_STEP_MS = 75;
+const SPLASH_HOLD_MS = 2500;
+const SPLASH_EXIT_MS = 500;
+const HANDLE = "nikodwchy";
+const WORDS_LINE_1 = ["Welcome", "To", "My"];
+const WORDS_LINE_2 = ["Portfolio", "Website"];
 
 const IconButton = ({ Icon }) => (
-  <div className="p-2 sm:p-3 bg-soft border border-edge rounded-full transition-all duration-300 hover:border-edge-strong hover:bg-soft-strong">
+  <div className="p-2 sm:p-3 bg-soft border border-edge rounded-full transition-colors duration-300 hover:border-edge-strong hover:bg-soft-strong">
     <Icon className="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 text-primary" />
   </div>
 );
 
+const Word = ({ word, delay }) => (
+  <span
+    className="splash-in splash-from-left inline-block px-2 text-primary"
+    style={{ animationDelay: `${delay}ms` }}
+  >
+    {word}
+  </span>
+);
+
+const WordLine = ({ words, firstIndex, className }) => (
+  <span className={className}>
+    {words.map((word, index) => (
+      <Fragment key={word}>
+        {index > 0 && ' '}
+        <Word word={word} delay={WORD_BASE_MS + (firstIndex + index) * WORD_STEP_MS} />
+      </Fragment>
+    ))}
+  </span>
+);
+
 const WelcomeScreen = ({ onLoadingComplete, onExitStart }) => {
-  const [isLoading, setIsLoading] = useState(true);
+  const [exiting, setExiting] = useState(false);
   const doneRef = useRef(null);
 
   useEffect(() => {
-    // Long enough for every step to finish: last AOS item at 1.2 s (+0.4 s run)
-    // and the typewriter at 11 x 130 ms = 1.4 s. Then a beat, then the 800 ms
-    // exit. Cutting this shorter truncates the animation mid-word. Visitors
-    // who prefer reduced motion skip the splash entirely.
-    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 2200;
-    const timer = setTimeout(() => {
+    // The splash is deliberately NOT skipped for OS reduced-motion
+    // settings: Chrome on Windows reports reduce when the Windows
+    // animation-effects toggle is off, which turned this splash into a
+    // sub-100ms flash (owner choice in docs/PERF.md). Instead, the first
+    // click, tap, or keypress goes straight to the exit.
+    let started = false;
+    const beginExit = () => {
+      if (started) return;
+      started = true;
+      window.removeEventListener('pointerdown', beginExit, true);
+      window.removeEventListener('keydown', beginExit, true);
       // Fire before the exit animation so the page underneath can start its
       // entrance in sync with the splash fading out (no gap/fade-up after).
       onExitStart?.();
-      setIsLoading(false);
+      setExiting(true);
       doneRef.current = setTimeout(() => {
         onLoadingComplete?.();
-      }, 800);
-    }, delay);
-    
+      }, SPLASH_EXIT_MS);
+    };
+    const timer = setTimeout(beginExit, SPLASH_HOLD_MS);
+    window.addEventListener('pointerdown', beginExit, true);
+    window.addEventListener('keydown', beginExit, true);
+
     return () => {
       clearTimeout(timer);
       if (doneRef.current) clearTimeout(doneRef.current);
+      window.removeEventListener('pointerdown', beginExit, true);
+      window.removeEventListener('keydown', beginExit, true);
     };
   }, [onLoadingComplete, onExitStart]);
 
-  // The exit (fade + scale + blur, children drifting up) is a CSS keyframe:
+  // The exit (fade + gentle scale, children drifting up) is a CSS keyframe:
   // framer-motion used to cost 40 KB gzipped and ~125 ms of boot CPU for it.
   return (
     <div
       // z-100 clears the z-50 navbar. No fade-in: the page underneath must never
       // show through, only the exit animates.
-      className={`fixed inset-0 z-[100] bg-bg${isLoading ? '' : ' splash-out'}`}
+      className={`fixed inset-0 z-[100] bg-bg${exiting ? ' splash-out' : ''}`}
       inert=""
       aria-hidden="true"
     >
@@ -73,7 +97,11 @@ const WelcomeScreen = ({ onLoadingComplete, onExitStart }) => {
           {/* Icons */}
           <div className="splash-child flex justify-center gap-3 sm:gap-4 md:gap-8 mb-6 sm:mb-8 md:mb-12">
             {[Code2, User, Github].map((Icon, index) => (
-              <div key={index} data-aos="fade-down" data-aos-delay={index * 200}>
+              <div
+                key={index}
+                className="splash-in splash-from-top"
+                style={{ animationDelay: `${index * ICON_STEP_MS}ms` }}
+              >
                 <IconButton Icon={Icon} />
               </div>
             ))}
@@ -81,46 +109,39 @@ const WelcomeScreen = ({ onLoadingComplete, onExitStart }) => {
 
           {/* Welcome Text */}
           <div className="splash-child text-center mb-6 sm:mb-8 md:mb-12">
-            <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold text-primary space-y-2 sm:space-y-4">
-              <div className="mb-2 sm:mb-4">
-                <span data-aos="fade-right" data-aos-delay="200" className="inline-block px-2 text-primary">
-                  Welcome
-                </span>{' '}
-                <span data-aos="fade-right" data-aos-delay="400" className="inline-block px-2 text-primary">
-                  To
-                </span>{' '}
-                <span data-aos="fade-right" data-aos-delay="600" className="inline-block px-2 text-primary">
-                  My
-                </span>
-              </div>
-              <div>
-                <span data-aos="fade-up" data-aos-delay="800" className="inline-block px-2 text-primary">
-                  Portfolio
-                </span>{' '}
-                <span data-aos="fade-up" data-aos-delay="1000" className="inline-block px-2 text-primary">
-                  Website
-                </span>
-              </div>
+            <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold text-primary">
+              <WordLine words={WORDS_LINE_1} firstIndex={0} className="block mb-2 sm:mb-4" />
+              <WordLine words={WORDS_LINE_2} firstIndex={3} className="block" />
             </h1>
           </div>
 
-          {/* Website Link */}
-          <div
-            className="splash-child text-center"
-            data-aos="fade-up"
-            data-aos-delay="1200"
-          >
-            <a
-              href="https://nikodwicahyo.vercel.app"
-              className="inline-flex items-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-full border border-edge bg-soft transition-all duration-300 hover:border-edge-strong"
-              target="_blank"
-              rel="noopener noreferrer"
+          {/* Handle pill: decorative inside the inert splash, so a span, not
+              a link. Chars reserve their width from the first frame
+              (opacity 0 until typed), so the pill never resizes. */}
+          <div className="splash-child text-center">
+            <span
+              className="splash-in inline-flex items-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-full border border-edge bg-soft"
+              style={{ animationDelay: `${PILL_DELAY_MS}ms` }}
             >
               <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-secondary" />
               <span className="text-primary text-lg sm:text-xl md:text-2xl">
-                <TypewriterEffect text="nikodwchy" />
+                {HANDLE.split('').map((ch, index) => (
+                  <span
+                    key={index}
+                    className="splash-char"
+                    style={{ animationDelay: `${TYPE_DELAY_MS + index * TYPE_STEP_MS}ms` }}
+                  >
+                    {ch}
+                  </span>
+                ))}
+                <span
+                  className="splash-cursor"
+                  style={{ animationDelay: `${PILL_DELAY_MS}ms` }}
+                >
+                  |
+                </span>
               </span>
-            </a>
+            </span>
           </div>
         </div>
       </div>

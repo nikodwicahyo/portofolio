@@ -40,14 +40,18 @@ deployment) is comparable.
   compete with the splash and cost ~450 ms of mobile TBT), and it pauses when
   scrolled out.
 - **Above-the-fold never animates through JS.** The hero cascade, the splash
-  exit and route transitions are CSS keyframes (the hero starts when the welcome
-  overlay clears); AOS is only for content below the first screen.
+  entrance, typing and exit, and route transitions are CSS keyframes (the hero
+  starts when the welcome overlay clears); AOS is only for content below the
+  first screen, and never in the splash: gating the splash entrance on AOS
+  init read as a blank beat then a rushed, truncated cascade.
 - **No animation library.** The splash exit that needed framer-motion is a
   keyframe now: −40 KB gz and ~125 ms of boot CPU.
-- **Motion is intentional, not filtered by the OS setting.** The owner chose to
-  always play the reveals and the hero loop, so `prefers-reduced-motion` is not
-  wired to anything. (On this machine Windows "Animation effects" is off, so
-  Chrome reports reduced motion — the site animates anyway.)
+- **The splash always plays, by owner choice.** Chrome reports
+  `prefers-reduced-motion: reduce` on this machine from the Windows
+  "Animation effects" toggle alone, and honoring it turned the splash into a
+  sub-100ms flash. So the splash animations are excluded from the reduced
+  collapse in `index.css`, and the splash is skippable on first click, tap,
+  or keypress instead. Everything else still honors the reduced block.
 
 ## Guard
 

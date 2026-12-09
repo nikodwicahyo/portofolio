@@ -356,26 +356,63 @@ html.light .hover\:text-red-400:hover {
 .hero-enter .hero-seq > *:nth-child(6) { animation-delay: 0.3s; }
 .hero-enter .hero-seq > *:nth-child(7) { animation-delay: 0.36s; }
 
-/* Welcome overlay exit: fade + scale, the same 0.8 s the splash had with
-   framer-motion. No `filter: blur()` — on a full-viewport layer it costs a
-   main-thread paint pass that showed up as a 150–270 ms long task under mobile
-   CPU throttling, and at 90 % opacity it is invisible anyway. */
+/* Welcome overlay. Pure CSS timeline (same pattern as .hero-enter): the
+   entrance starts at first paint, so it never waits on JS init the way the
+   old AOS version did, which read as a blank beat followed by a rushed,
+   truncated cascade. Transform/opacity only, small travel, one purpose:
+   icons, then words, then the handle types, then a readable beat (see the
+   timing constants in WelcomeScreen.jsx). */
+@keyframes splashIn {
+  from { opacity: 0; transform: translate3d(var(--splash-dx, 0px), var(--splash-dy, 22px), 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.splash-in {
+  animation: splashIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.splash-from-top { --splash-dy: -24px; }
+.splash-from-left { --splash-dx: -28px; --splash-dy: 0px; }
+
+/* Typing without JS: each char flips visible at its delay. Chars keep their
+   layout box at opacity 0, so the pill width never changes. The cursor
+   blinks for a few cycles, then settles at opacity 0 before the exit. */
+@keyframes splashType {
+  to { opacity: 1; }
+}
+.splash-char {
+  opacity: 0;
+  animation: splashType 0.01s linear both;
+}
+@keyframes splashCursor {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.splash-cursor {
+  opacity: 0;
+  animation: splashCursor 0.5s linear 4 both;
+}
+
+/* Exit: fade + gentle scale. No `filter: blur()` — on a full-viewport layer
+   it costs a main-thread paint pass that showed up as a 150–270 ms long task
+   under mobile CPU throttling, and at 90 % opacity it is invisible anyway.
+   Duration must match SPLASH_EXIT_MS in WelcomeScreen.jsx. */
 @keyframes splashOut {
   from { opacity: 1; transform: scale(1); }
-  to { opacity: 0; transform: scale(1.1); }
+  to { opacity: 0; transform: scale(1.04); }
 }
 .splash-out {
-  animation: splashOut 0.8s ease-in-out forwards;
+  animation: splashOut 0.5s cubic-bezier(0.5, 0, 0.75, 0) forwards;
   pointer-events: none;
+  will-change: transform, opacity;
 }
 @keyframes splashChildOut {
-  to { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 0; transform: translateY(-16px); }
 }
 .splash-out .splash-child {
-  animation: splashChildOut 0.4s ease-in-out both;
+  animation: splashChildOut 0.4s ease-in both;
 }
-.splash-out .splash-child:nth-child(2) { animation-delay: 0.1s; }
-.splash-out .splash-child:nth-child(3) { animation-delay: 0.2s; }
+.splash-out .splash-child:nth-child(1) { animation-delay: 0ms; }
+.splash-out .splash-child:nth-child(2) { animation-delay: 40ms; }
+.splash-out .splash-child:nth-child(3) { animation-delay: 80ms; }
 
 /* Same soft glow as the old blurred disc, without the filter pass. */
 .ambient-glow {
@@ -387,7 +424,11 @@ html.light .hover\:text-red-400:hover {
    never hidden behind an animation that will not run. Loading spinners
    keep their shape (the 0.01ms duration freezes the rotation in place). */
 @media (prefers-reduced-motion: reduce) {
-  *,
+  /* Splash classes are excluded by owner choice (docs/PERF.md): Chrome
+     reports reduce on this machine from the Windows animation-effects
+     toggle alone, which otherwise flashes the splash past unread. The
+     splash is skippable on first input instead (WelcomeScreen.jsx). */
+  *:not(.splash-in):not(.splash-char):not(.splash-cursor):not(.splash-out):not(.splash-child),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
