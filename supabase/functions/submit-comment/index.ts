@@ -74,10 +74,24 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json(405, { error: 'Method not allowed.' });
 
-  // Read bounded: the declared Content-Length is optional, so cap the body
-  // itself instead of trusting the header.
-  const raw = await req.text();
-  if (raw.length > MAX_PAYLOAD_CHARS) return json(413, { error: 'Payload too large.' });
+  // Read bounded: cap the actual bytes streamed, not the declared
+  // Content-Length header, and abort before buffering an oversized body.
+  let raw = '';
+  {
+    const reader = req.body?.getReader();
+    if (reader) {
+      const decoder = new TextDecoder();
+      let bytes = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        bytes += value.byteLength;
+        if (bytes > MAX_PAYLOAD_CHARS) return json(413, { error: 'Payload too large.' });
+        raw += decoder.decode(value, { stream: true });
+      }
+      raw += decoder.decode();
+    }
+  }
 
   let payload: { userName?: unknown; user_name?: unknown; content?: unknown; turnstileToken?: unknown };
   try {
@@ -94,13 +108,18 @@ Deno.serve(async (req) => {
   });
   if (error) return json(400, { error });
 
-  // Trust the nearest (last) hop, not the first: the first value is whatever the
-  // client sent, so `X-Forwarded-For: 1.2.3.4` would mint a fresh rate-limit
-  // bucket per request. The edge proxy appends the address it actually saw last.
-  // Verified by `npm run check-api -- --xff`; Turnstile is the control that
-  // holds even if this assumption is wrong.
+  // Header-derived buckets are best-effort only. Live audit 2026-12-09
+  // proved this deployment passes client-supplied X-Forwarded-For through
+  // (rotating a forged header minted a fresh bucket per post; the old
+  // "proxy appends the real IP last" assumption was false here). The first
+  // hop is the closest thing to the gateway's own view — a gateway that
+  // prepends its peer address puts the real IP there, and when it does not,
+  // first is no weaker than last was. Either way Turnstile (below) is the
+  // control that does not depend on any header; the DB global cap is the
+  // backstop when no secret is configured. Re-verify after deploy with
+  // `npm run check-api -- --xff`.
   const fwd = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || '';
-  const ip = fwd.split(',').map((s) => s.trim()).filter(Boolean).pop() || 'unknown';
+  const ip = fwd.split(',').map((s) => s.trim()).filter(Boolean)[0] || 'unknown';
   const ipHash = await sha256Hex(`comment-v1::${HASH_PEPPER}::${ip}`);
 
   if (!(await turnstileOk(payload.turnstileToken, ip))) {
@@ -141,6 +160,12 @@ Deno.serve(async (req) => {
     .select('id')
     .single();
   if (rlErr) {
+    // DB guard (comment_rate_limits_guard, migration 20261027) is atomic under
+    // concurrency; the pre-check above is only a fast path. Surface its
+    // rejection as a normal rate limit, not a server error.
+    if (/comment_rate_limited/i.test(rlErr.message || '')) {
+      return json(429, { error: 'You are commenting too fast. Please wait a bit.' });
+    }
     console.error('[submit-comment] rate ledger write failed:', rlErr.message);
     return json(503, { error: 'Service temporarily unavailable.' });
   }

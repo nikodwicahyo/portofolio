@@ -24,8 +24,8 @@ jobs:
           node-version: "22.x"
           cache: npm
       - run: npm ci
-      - name: Audit runtime dependencies
-        run: npm audit --omit=dev --audit-level=high
+      - name: Audit all dependencies (dev tooling runs PR code in CI)
+        run: npm audit --audit-level=high
       - run: npm run lint
       - run: npm test
       - run: npm run build

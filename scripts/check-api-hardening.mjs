@@ -65,6 +65,28 @@ check('profiles: no rows for anon', [401, 403].includes(profiles.status) || (Arr
 const escalate = await call('PATCH', '/rest/v1/profiles?id=eq.00000000-0000-0000-0000-000000000000', { role: 'admin' });
 check('profiles: anon UPDATE denied', [401, 403].includes(escalate.status), `status ${escalate.status}`);
 
+// 2b. Content tables must deny anon INSERT (2026-12-09 audit: experiences
+//     accepted them — drifted policy — while the others denied). A probe that
+//     lands is deleted again with the same anon key, which only works while
+//     the hole it just proved is still open.
+const contentProbes = [
+  ['projects', { title: `AUDIT-PROBE-${probeName}` }],
+  ['certificates', { img: `audit-probe-${probeName}` }],
+  ['experiences', { position: `AUDIT-PROBE-${probeName}`, company: 'AUDIT-PROBE', start_date: '2026-01-01' }],
+  ['tech_stacks', { name: `AUDIT-PROBE-${probeName}` }],
+  ['cv_documents', { filename: `AUDIT-PROBE-${probeName}.pdf`, file_data: 'x' }],
+];
+for (const [table, body] of contentProbes) {
+  const res = await call('POST', `/rest/v1/${table}`, body, { Prefer: 'return=representation' });
+  const denied = [400, 401, 403].includes(res.status);
+  let detail = `status ${res.status}`;
+  if (!denied && res.json?.[0]?.id) {
+    const del = await call('DELETE', `/rest/v1/${table}?id=eq.${res.json[0].id}`);
+    detail += ` — row ${res.json[0].id} created (deleted: ${[200, 204].includes(del.status)}), apply 20261026_experiences_rls.sql / check policies`;
+  }
+  check(`${table}: anon INSERT denied`, denied, detail);
+}
+
 // Analytics accepts anonymous inserts, but only for the allowlisted event names.
 const badEvent = await call('POST', '/rest/v1/portfolio_events', { event: 'not_an_allowed_event', path: '/' });
 check('analytics: unknown event rejected', [400, 401, 403].includes(badEvent.status), `status ${badEvent.status}`);

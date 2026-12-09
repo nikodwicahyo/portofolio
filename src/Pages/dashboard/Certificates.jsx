@@ -284,6 +284,11 @@ export default function Certificates() {
     if (!result.isConfirmed) return
     const sb = getSupabase(); if (!sb) return;
 
+    const { error: deleteError } = await sb.from('certificates').delete().eq('id', id)
+    if (deleteError) {
+      Swal.fire({ icon: 'error', title: 'Delete Failed', text: deleteError.message || 'Failed to delete certificate.', confirmButtonColor: 'var(--invert)', background: 'var(--elevated)', color: 'var(--primary)' })
+      return
+    }
     if (imgUrl && !isBase64DataUrl(imgUrl)) {
       try {
         const storagePath = storagePathFromUrl(imgUrl)
@@ -293,12 +298,6 @@ export default function Certificates() {
       } catch {
         console.warn('Failed to delete from storage')
       }
-    }
-
-    const { error: deleteError } = await sb.from('certificates').delete().eq('id', id)
-    if (deleteError) {
-      Swal.fire({ icon: 'error', title: 'Delete Failed', text: deleteError.message || 'Failed to delete certificate.', confirmButtonColor: 'var(--invert)', background: 'var(--elevated)', color: 'var(--primary)' })
-      return
     }
     fetchCerts(true)
     notifyPortfolioChanged()

@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { trustedStorageImageUrl } from "../src/utils/image.js";
+import { sanitizeSvg } from "../src/services/sanitizeSvg.js";
 import { checkComment, MAX_BODY, MAX_NAME } from "../supabase/functions/submit-comment/rules.mjs";
 
 const BASE = "https://proj.supabase.co";
@@ -41,6 +42,9 @@ rejects("Ana", "javascript: alert(1)", "javascript: with space rejected");
 rejects("Ana", "DATA:text/html,<b>x", "data: rejected case-insensitively");
 rejects("Ana", "https://a.b https://c.d https://e.f", "third link rejected");
 
+rejects({ a: 1 }, ["x"], "non-string types rejected (no String() coercion junk)");
+rejects(null, "hi", "null name rejected, not coerced");
+
 // Length and emptiness caps match the function + DB constraints.
 rejects("", "hi", "empty name rejected");
 rejects("Ana", "   ", "blank message rejected");
@@ -65,6 +69,21 @@ assert.match(retention, /comment_rate_limits_prune[\s\S]*SECURITY DEFINER/, "IP 
 assert.match(retention, /portfolio_events_prune[\s\S]*SECURITY DEFINER/, "analytics pruned as definer");
 assert.match(retention, /FOR SELECT TO anon, authenticated/, "listing lockdown covers signed-in users too");
 assert.match(retention, /allowed_mime_types/, "bucket MIME allowlists are enforced");
+
+// SVG sanitizer: numeric character references must not smuggle a scheme past
+// the literal gate (`&#106;avascript:` decodes live in the browser).
+assert.equal(sanitizeSvg('<svg xmlns="http://www.w3.org/2000/svg"><a xlink:href="&#106;avascript:alert(1)"><text>x</text></a></svg>'), null, "entity-encoded javascript: href rejected");
+assert.ok(sanitizeSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>'), "plain icon accepted");
+
+const expRls = read("supabase/migrations/20261026_experiences_rls.sql");
+assert.match(expRls, /REVOKE INSERT, UPDATE, DELETE ON public\.experiences FROM anon/, "experiences: anon writes revoked at grant level");
+assert.match(expRls, /pg_policies[\s\S]*DROP POLICY/, "experiences: drifted policies dropped, set rebuilt deterministically");
+assert.match(fn, /\.filter\(Boolean\)\[0\]/, "submit-comment: first-hop bucket (last-hop trust was disproven live 2026-12-09)");
+assert.match(fn, /comment_rate_limited/, "submit-comment: DB guard rejection surfaces as 429");
+
+const raceLocks = read("supabase/migrations/20261027_race_locks.sql");
+assert.match(raceLocks, /pg_advisory_xact_lock\(hashtext\('comment_rate:'/, "ledger guard serializes per-IP claims (TOCTOU proven live)");
+assert.match(raceLocks, /pg_advisory_xact_lock\(hashtext\('portfolio_comments_flood'\)\)/, "comment flood cap serialized under lock");
 
 console.log("ok - comment avatar URL allowlist + comment rules (27 checks)");
 console.log("ok - storage + retention invariants (8 checks)");

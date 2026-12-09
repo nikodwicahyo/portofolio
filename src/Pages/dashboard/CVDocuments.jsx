@@ -111,17 +111,6 @@ export default function CVDocuments() {
       const finalName = displayName.trim() || file.name;
       const storageKey = toStorageKey(finalName);
 
-      if (cv?.file_data && !isBase64DataUrl(cv.file_data)) {
-        try {
-          const oldPath = storagePathFromUrl(cv.file_data);
-          if (oldPath) {
-            await sb.storage.from('cv-documents').remove([oldPath]);
-          }
-        } catch {
-          console.warn('Failed to delete old CV from storage');
-        }
-      }
-
       const { error: uploadError } = await sb.storage.from('cv-documents').upload(storageKey, file, { upsert: true });
       if (uploadError) {
         Swal.fire({ title: 'Upload Gagal', text: uploadError.message || 'Gagal mengunggah CV.', icon: 'error', confirmButtonColor: 'var(--invert)', background: 'var(--elevated)', color: 'var(--primary)' });
@@ -147,6 +136,17 @@ export default function CVDocuments() {
         if (insertError) {
           Swal.fire({ title: 'Upload Gagal', text: insertError.message || 'Gagal menyimpan CV.', icon: 'error', confirmButtonColor: 'var(--invert)', background: 'var(--elevated)', color: 'var(--primary)' });
           return;
+        }
+      }
+
+      // Old object removed only after the new one is stored AND the row
+      // points at it — deleting first broke the live CV on any mid-flow failure.
+      if (cv?.file_data && !isBase64DataUrl(cv.file_data) && cv.file_data !== fileData) {
+        try {
+          const oldPath = storagePathFromUrl(cv.file_data);
+          if (oldPath) await sb.storage.from('cv-documents').remove([oldPath]);
+        } catch {
+          console.warn('Failed to delete old CV from storage');
         }
       }
 
@@ -186,6 +186,11 @@ export default function CVDocuments() {
     if (!result.isConfirmed) return;
     const sb = getSupabase(); if (!sb) return;
 
+    const { error: deleteError } = await sb.from('cv_documents').delete().eq('id', cv.id);
+    if (deleteError) {
+      Swal.fire({ title: 'Delete Failed', text: deleteError.message || 'Failed to delete CV.', icon: 'error', confirmButtonColor: 'var(--invert)', background: 'var(--elevated)', color: 'var(--primary)' });
+      return;
+    }
     if (cv.file_data && !isBase64DataUrl(cv.file_data)) {
       try {
         const storagePath = storagePathFromUrl(cv.file_data);
@@ -195,12 +200,6 @@ export default function CVDocuments() {
       } catch {
         console.warn('Failed to delete from storage');
       }
-    }
-
-    const { error: deleteError } = await sb.from('cv_documents').delete().eq('id', cv.id);
-    if (deleteError) {
-      Swal.fire({ title: 'Delete Failed', text: deleteError.message || 'Failed to delete CV.', icon: 'error', confirmButtonColor: 'var(--invert)', background: 'var(--elevated)', color: 'var(--primary)' });
-      return;
     }
     setCv(null);
     setFile(null);

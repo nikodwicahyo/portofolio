@@ -13,8 +13,13 @@ const TAG = /<\s*\/?\s*[a-z!?]/i;
 const SCHEME = /\b(?:javascript|vbscript|data):/i;
 
 export function checkComment({ userName, content }) {
-  const name = String(userName ?? '').trim();
-  const body = String(content ?? '').trim();
+  // Type-strict at the trust boundary: String({}) would otherwise store junk
+  // like "[object Object]" as a name (live probe 2026-12-09).
+  if (typeof userName !== 'string' || typeof content !== 'string') {
+    return { error: 'Please enter your name and message.' };
+  }
+  const name = userName.trim();
+  const body = content.trim();
 
   if (!name || !body) return { error: 'Please enter your name and message.' };
   if (name.length > MAX_NAME) return { error: `Name must be ${MAX_NAME} characters or fewer.` };

@@ -341,6 +341,21 @@ tag-like content and `javascript:` / `data:` URLs — even for `service_role` or
 any future write path that skips the shared filter in
 `supabase/functions/submit-comment/rules.mjs`.
 
+Finally run `supabase/migrations/20261026_experiences_rls.sql`: a live audit
+(2026-12-09) proved the hosted `experiences` table accepted anonymous
+INSERT/UPDATE/DELETE even though every other content table denied it — the
+hosted policy set had drifted from this script. The migration drops every
+policy on the table, recreates exactly the public-read and admin-manage pair,
+and revokes anon writes at the grant level. `npm run check-api` now probes
+anon INSERT on all five content tables and fails if any accepts.
+
+Finally run `supabase/migrations/20261027_race_locks.sql`: the OWASP re-audit
+(2026-12-09) proved the rate-limit check-then-insert raced (5 parallel posts
+from one bucket all stored). The migration serializes the ledger claim and
+both flood caps with `pg_advisory_xact_lock` inside the writing transaction;
+deploy the matching `submit-comment` update (maps the guard's rejection to
+429) and re-probe with 5 parallel posts — exactly 1 must store.
+
 Comments are written only by the edge function, so the database does not need an
 `anon` INSERT policy; do not add one back.
 
@@ -391,6 +406,15 @@ npm run check-api -- --xff   # also probes the X-Forwarded-For rate-limit assump
 
 `--xff` creates one comment when the per-IP limit works (the id is printed so you
 can delete it), which is why it is opt-in.
+
+The single admin password is the only factor on the dashboard: enroll a TOTP
+factor for the admin account (Supabase Auth → MFA) and keep the Auth CAPTCHA
+toggle consistent with `Login.jsx` (today it passes no captcha token, so the
+toggle must stay off unless the form grows one — verified live 2026-12-09).
+Note the RLS policies check `profiles.role` only, not the JWT `aal` claim, so
+MFA enrollment protects the login path but is not yet enforced for direct API
+calls with a stolen token; adding `aal2` to the admin policies is the follow-up
+once enrollment is confirmed working.
 
 ### 5. Enable Realtime (Comments)
 

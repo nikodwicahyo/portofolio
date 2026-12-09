@@ -23,9 +23,11 @@ export function sanitizeSvg(raw) {
   // Neutralize javascript:/data:text/html hrefs (keep #fragment + https).
   s = s.replace(/\s+(xlink:)?href\s*=\s*("|')\s*javascript:[^"']*("|')/gi, ' href="#removed"');
   s = s.replace(/\s+(xlink:)?href\s*=\s*("|')\s*data:text\/html[^"']*("|')/gi, ' href="#removed"');
-  // Final gate: nothing executable may remain.
+  // Final gate: nothing executable may remain. Numeric character references
+  // are rejected outright — `&#106;avascript:` decodes to a live scheme in
+  // the browser but never matches the literal checks above.
   const bad =
-    /<script|on\w+\s*=|foreignObject|<!ENTITY|javascript:|data:text\/html|data:image\/svg|vbscript:/i.test(s);
+    /<script|on\w+\s*=|foreignObject|<!ENTITY|javascript:|data:text\/html|data:image\/svg|vbscript:|&#\d|&#x[0-9a-f]/i.test(s);
   if (bad) return null;
   if (!/<svg[\s>]/i.test(s)) return null;
   return s;
