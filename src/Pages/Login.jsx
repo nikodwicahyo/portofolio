@@ -60,7 +60,7 @@ export default function Login() {
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-1.5">
                 <label htmlFor="login-email" className="text-xs text-secondary uppercase tracking-wider">Email</label>
-                <div className="flex items-center bg-soft border border-edge rounded-xl overflow-hidden focus-within:border-edge-strong focus-within:ring-2 focus-within:ring-[var(--focus)] transition-colors">
+                <div className="login-field flex items-center bg-soft border border-edge rounded-xl overflow-hidden focus-within:border-edge-strong focus-within:ring-2 focus-within:ring-[var(--focus)] transition-colors">
                   <Mail className="w-4 h-4 text-muted ml-4 shrink-0" />
                   <input
                     id="login-email"
@@ -77,7 +77,7 @@ export default function Login() {
 
               <div className="space-y-1.5">
                 <label htmlFor="login-password" className="text-xs text-secondary uppercase tracking-wider">Password</label>
-                <div className="flex items-center bg-soft border border-edge rounded-xl overflow-hidden focus-within:border-edge-strong focus-within:ring-2 focus-within:ring-[var(--focus)] transition-colors">
+                <div className="login-field flex items-center bg-soft border border-edge rounded-xl overflow-hidden focus-within:border-edge-strong focus-within:ring-2 focus-within:ring-[var(--focus)] transition-colors">
                   <Lock className="w-4 h-4 text-muted ml-4 shrink-0" />
                   <input
                     id="login-password"

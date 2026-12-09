@@ -278,6 +278,14 @@ video {
   border-radius: 4px;
 }
 
+/* Composite fields (icon sibling + input inside one focus-within ring, as
+   on the login page): the generic outline is drawn around the input box
+   alone, so its left edge lands on the icon. The wrapper ring is the
+   focus indicator for these fields. */
+.login-field > input:focus-visible {
+  outline: none;
+}
+
 /* R-39 affordances, set once: interactive elements show a pointer cursor
    (Tailwind preflight resets buttons to the default arrow). */
 a[href],
