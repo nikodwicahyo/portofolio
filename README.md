@@ -1,46 +1,35 @@
 # Portfolio Niko Dwicahyo Widiyanto
 
-Personal portfolio website built with React and Supabase, featuring a public-facing site and an admin dashboard.
+Personal portfolio built with React and Supabase: a public site for projects, certificates, and experience, plus an admin dashboard for managing content and comments.
 
-**Live Demo:** [nikodwicahyo.vercel.app](https://nikodwicahyo.vercel.app)
+Live site: [nikodwicahyo.vercel.app](https://nikodwicahyo.vercel.app)
 
----
+## Stack
 
-## Tech Stack
+- React 18 and Vite 7 (frontend and build)
+- Tailwind CSS 3 for layout and theming
+- Material UI 6 for the tabbed portfolio section and dialogs
+- React Router 7 for client-side routing
+- React Helmet Async for page titles and meta tags
+- Supabase for Postgres, Auth, Storage, and Realtime
+- PDF.js (`pdfjs-dist`) for PDF thumbnails and the CV and certificate viewer
+- AOS for scroll animations, Lucide for icons
+- React Hook Form for forms, SweetAlert2 for dialogs, Axios for the contact form request
 
-- **ReactJS** — Frontend framework
-- **Tailwind CSS** — Utility-first CSS framework
-- **Supabase** — Backend (database, auth, storage, realtime)
-- **Framer Motion** — Animation library (page transitions)
-- **AOS** — Animate On Scroll library
-- **React Router** — Client-side routing
-- **React Helmet Async** — SEO & meta tags
-- **Lucide** — Icon library
-- **Material UI** — React component library (tabbed portfolio)
-- **SweetAlert2** — Alert dialogs
-- **React Hook Form** — Form validation
-- **Axios** — HTTP client
-- **PDF.js** — PDF thumbnail rendering
-
----
-
-## User Roles
+## Roles
 
 | Role | Access |
-|---|---|
-| **Visitor (Public)** | View projects, certificates, experiences — leave a comment |
-| **Admin** | Login to dashboard — full CRUD on projects, certificates, experiences, tech stacks, CV — manage comments |
+| --- | --- |
+| Visitor | Reads published projects, certificates, experiences, tech stacks, and the public CV. Can post a comment and send a contact message. |
+| Admin | Signs in at `/login` and manages projects, experiences, certificates, tech stacks, the CV, and comments from `/dashboard`. |
 
----
-
-## Getting Started
+## Setup
 
 ### Prerequisites
 
-- Node.js `>= 22.x` (required by `pdfjs-dist@6`)
-- npm or yarn
+Node.js 22.13 or newer (required by `pdfjs-dist` 6) and npm.
 
-### 1. Clone & Install
+### Install
 
 ```bash
 git clone https://github.com/nikodwicahyo/portofolio.git
@@ -48,39 +37,32 @@ cd portofolio
 npm install
 ```
 
-> If you encounter peer dependency issues: `npm install --legacy-peer-deps`
+If npm reports peer dependency conflicts, retry with `npm install --legacy-peer-deps`.
 
-### 2. Environment Variables
+### Environment variables
 
-Create a `.env` file in the root directory:
-
-```env
-VITE_SUPABASE_URL=your-supabase-project-url
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
-VITE_FORMLY_ACCESS_KEY=your-formly-access-key
+```bash
+cp .env.example .env
 ```
 
-> Find Supabase keys in your project under **Settings → API**.  
-> ⚠️ Never commit `.env` to version control.
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | yes | Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | yes | Public anon key. It ships in the client bundle, so Row Level Security is what limits what it can do |
+| `VITE_FORMLY_ACCESS_KEY` | yes, for the contact form | Formly access key for the contact form submission |
+| `VITE_TURNSTILE_SITE_KEY` | optional | Shows the Cloudflare Turnstile widget on the comment form. Pair it with `TURNSTILE_SECRET` on the function (Database step 3), or every comment is rejected |
+| `VITE_SUPABASE_IMAGE_TRANSFORMS` | optional | Set to `true` only on projects with the paid Image Transformation add-on. Otherwise transformed image URLs return 403 and the site falls back to the original files |
 
-### 3. Supabase Client (`src/supabase.js`)
+Find the Supabase URL and anon key under **Settings, API** in the Supabase dashboard. Never commit `.env`; `.gitignore` already excludes it.
 
-```javascript
-import { createClient } from '@supabase/supabase-js'
+### Database
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+#### 1. Base schema
 
-if (!supabaseUrl || !supabaseKey) {
-  throw new Error('Supabase credentials missing. Check your .env file.')
-}
+On a fresh Supabase project, run the script below once in the SQL Editor. It creates the tables, enables Row Level Security, adds public-read and admin-manage policies, and creates the public storage buckets.
 
-export const supabase = createClient(supabaseUrl, supabaseKey)
-```
-
-### 4. Database Setup
-
-Go to your Supabase project → **SQL Editor** → run the script below (run once):
+<details>
+<summary>Base schema SQL (tables, RLS, storage)</summary>
 
 ```sql
 -- ============================
@@ -309,182 +291,123 @@ USING (
 );
 ```
 
-### 4b. Enhancement Migration (run once, additive only)
+</details>
 
-Go to **SQL Editor** → run `supabase/migrations/20261002_portfolio_enhancements.sql`. It adds:
-`comment_rate_limits` (edge-function ledger), `portfolio_events` analytics table,
-`cv-documents` storage bucket + missing storage UPDATE/DELETE policies, and nullable
-showcase columns (`projects.slug/impact`, `experiences.employment_type/skills`,
-`certificates.issuer/issued_at/verify_url`).
-Then run `supabase/migrations/20261003_experience_logos.sql` for the
-`experience-logos` bucket policies (dashboard logo uploads are denied without them).
+#### 2. Run the migrations in order
 
-Finally run `supabase/migrations/20261022_security_hardening.sql` — **after** deploying
-the function in 4c, otherwise comments fail in between. It removes the anon INSERT path
-on `portfolio_comments` (the only writer is the submit-comment function), pins
-server-owned columns, adds DB-level length/flood guards, and makes `profiles.role`
-read-only for clients. Re-run it after any schema reset.
+Apply these files from `supabase/migrations/` in the SQL Editor, in this order:
 
-Then run `supabase/migrations/20261023_api_hardening.sql`: it revokes anonymous
-`SELECT` on `storage.objects` (public URLs keep working, anonymous bucket listing
-stops) and restricts public project reads to `is_published` rows.
+1. `20261002_portfolio_enhancements.sql`: comment rate-limit ledger, analytics table, `cv-documents` bucket with its storage policies, and extra columns (`projects.slug` and `impact`, `experiences.employment_type` and `skills`, `certificates.issuer`, `issued_at`, and `verify_url`).
+2. `20261003_experience_logos.sql`: `experience-logos` bucket policies. Dashboard logo uploads fail without it.
+3. Deploy the `submit-comment` edge function (next section). The hardening steps below remove the direct comment insert path, so the function must be live first or comments break in between.
+4. `20261022_security_hardening.sql`: removes anon comment inserts (the edge function is the only writer), pins server-owned columns, adds length and flood guards, and makes `profiles.role` read-only for clients.
+5. `20261023_api_hardening.sql`: blocks anonymous storage listing and restricts public project reads to published rows.
+6. `20261024_privacy_retention.sql`: 24h retention for IP buckets, 30d for analytics rows, storage listing locked to admins, and per-bucket size and MIME limits enforced by Storage itself.
+7. `20261025_comment_markup.sql`: a database CHECK that keeps comments as plain text (no tags, no `javascript:` or `data:` URLs), even for write paths that skip the shared filter.
+8. `20261026_experiences_rls.sql`: rebuilds the `experiences` policy set and revokes anon writes at grant level. A live audit found this table accepted anonymous writes while every other content table denied them.
+9. `20261027_race_locks.sql`: serializes the rate-limit claim and both flood caps with advisory locks, so parallel posts cannot slip past the checks. Redeploy the function after this step and re-probe with 5 parallel posts: exactly 1 must store.
 
-Finally run `supabase/migrations/20261024_privacy_retention.sql`: it prunes
-`comment_rate_limits` after 24h and `portfolio_events` after 30 days (both on
-write, no pg_cron), extends the storage-listing lockdown to signed-in non-admins
-(previously `anon` only), and sets per-bucket size / MIME limits so the
-attacker-controlled `file.type` and `file.size` are enforced by Storage itself.
+The migrations are idempotent, so re-running one is safe. Re-run `20261022` onward after any schema reset. Do not add an anon INSERT policy on `portfolio_comments` back: it bypasses the rate limit, the length caps, and the server timestamp in the function.
 
-Then run `supabase/migrations/20261025_comment_markup.sql`: comments are plain
-text, and it adds a `comment_no_markup` CHECK so the table itself refuses
-tag-like content and `javascript:` / `data:` URLs — even for `service_role` or
-any future write path that skips the shared filter in
-`supabase/functions/submit-comment/rules.mjs`.
+#### 3. Deploy the comment function
 
-Finally run `supabase/migrations/20261026_experiences_rls.sql`: a live audit
-(2026-12-09) proved the hosted `experiences` table accepted anonymous
-INSERT/UPDATE/DELETE even though every other content table denied it — the
-hosted policy set had drifted from this script. The migration drops every
-policy on the table, recreates exactly the public-read and admin-manage pair,
-and revokes anon writes at the grant level. `npm run check-api` now probes
-anon INSERT on all five content tables and fails if any accepts.
-
-Finally run `supabase/migrations/20261027_race_locks.sql`: the OWASP re-audit
-(2026-12-09) proved the rate-limit check-then-insert raced (5 parallel posts
-from one bucket all stored). The migration serializes the ledger claim and
-both flood caps with `pg_advisory_xact_lock` inside the writing transaction;
-deploy the matching `submit-comment` update (maps the guard's rejection to
-429) and re-probe with 5 parallel posts — exactly 1 must store.
-
-Comments are written only by the edge function, so the database does not need an
-`anon` INSERT policy; do not add one back.
-
-### 4c. Deploy the comment function (required)
-
-The comment form posts to the `submit-comment` edge function and has no direct-insert
-fallback, so comments fail until it is deployed:
+The comment form posts only to this function. The client has no direct-insert fallback.
 
 ```bash
-supabase secrets set COMMENT_HASH_SALT="$(openssl rand -hex 32)"   # recommended
-# optional — enables the CAPTCHA. Pair with VITE_TURNSTILE_SITE_KEY or every
-# comment will be rejected:
+supabase secrets set COMMENT_HASH_SALT="$(openssl rand -hex 32)"
+# Optional: enables bot protection on every comment. Pair it with
+# VITE_TURNSTILE_SITE_KEY in the frontend env, or every comment is rejected.
 # supabase secrets set TURNSTILE_SECRET=<cloudflare-turnstile-secret>
 supabase functions deploy submit-comment
 ```
 
-`COMMENT_HASH_SALT` peppers the hashed IP in `comment_rate_limits`. Without it
-the function falls back to the service-role key as the pepper (still secret, but
-rotating it resets every rate-limit bucket). Rotating `COMMENT_HASH_SALT` is the
-intended way to invalidate all stored buckets.
+`COMMENT_HASH_SALT` peppers the hashed IPs stored in `comment_rate_limits`. Without it the function falls back to the service-role key as the pepper, which still works but resets every bucket when that key rotates. Rotating the salt is the intended way to invalidate stored buckets.
 
-`TURNSTILE_SECRET` is the only control that stops a scripted sender from
-spoofing `X-Forwarded-For` to mint fresh rate-limit buckets. Without it the
-per-IP limit is best-effort and the DB-level 30/min global cap is the backstop
-(which also means one attacker can briefly block everyone).
+Turnstile is the control that holds up against scripted senders. The per-IP limit reads request headers, and a live test in December 2026 showed this deployment passes a forged `X-Forwarded-For` header through, so a sender can mint a fresh bucket per request by rotating that header. Without Turnstile, the database global cap (30 comments per minute) is the backstop, which also means one flooding sender can temporarily block everyone.
 
-`verify_jwt` is false for this function (`supabase/config.toml`) because the browser
-preflight is unauthenticated; the rate limit, length caps and input filter live inside
-the function, and the database no longer accepts client inserts.
+`verify_jwt` is `false` for this function (`supabase/config.toml`) because the browser preflight request carries no token. Rate limiting, length caps, and the markup filter all run inside the function instead.
 
-The comment rules — length caps, tag/markup rejection, link cap — live once in
-`supabase/functions/submit-comment/rules.mjs`. The edge function, the browser form
-and the DB constraint in `20261025_comment_markup.sql` all enforce that one
-definition; `npm test` covers it. Do not re-add a hand-copied regex anywhere.
+Comment rules (length caps, tag rejection, link cap) live in one place: `supabase/functions/submit-comment/rules.mjs`. The edge function, the browser form, and the database constraint from migration `20261025` all enforce that single definition, and `npm test` covers it. Do not copy the regex anywhere else.
 
-### 4d. Close signups
+#### 4. Realtime and the admin account
 
-The site has no signup UI; the only accounts are admins created manually. In
-**Authentication → Providers → Email**, disable "Allow new users to sign up"
-(`supabase/config.toml` already sets it for local dev). Then verify the whole
-anonymous surface — comment writes, internal tables, storage listing, public file
-serving and the signup toggle:
+Enable Realtime on the comments table under **Table Editor, portfolio_comments, Enable Realtime**.
 
-```bash
-npm run check-api
-npm run check-api -- --xff   # also probes the X-Forwarded-For rate-limit assumption
-```
-
-`--xff` creates one comment when the per-IP limit works (the id is printed so you
-can delete it), which is why it is opt-in.
-
-The single admin password is the only factor on the dashboard: enroll a TOTP
-factor for the admin account (Supabase Auth → MFA) and keep the Auth CAPTCHA
-toggle consistent with `Login.jsx` (today it passes no captcha token, so the
-toggle must stay off unless the form grows one — verified live 2026-12-09).
-Note the RLS policies check `profiles.role` only, not the JWT `aal` claim, so
-MFA enrollment protects the login path but is not yet enforced for direct API
-calls with a stolen token; adding `aal2` to the admin policies is the follow-up
-once enrollment is confirmed working.
-
-### 5. Enable Realtime (Comments)
-
-Go to **Table Editor → portfolio_comments → Enable Realtime**.
-
-### 6. Create Admin Account
-
-**Step 1** — Go to **Authentication → Users → Add User** in Supabase Dashboard, then copy the generated User ID.
-
-**Step 2** — Run this in the SQL Editor (replace `USER_UUID` with the copied ID):
+Create the admin user under **Authentication, Users, Add user**, copy its UUID, then insert the matching profile row in the SQL Editor:
 
 ```sql
 INSERT INTO public.profiles (id, username, role)
 VALUES ('USER_UUID', 'admin', 'admin');
 ```
 
-### 7. Run Locally
+#### 5. Close signups and verify
+
+The site has no signup page, and the only accounts are admins you create by hand. Turn off **Allow new users to sign up** under **Authentication, Providers, Email** (`supabase/config.toml` already sets this for local development), then run the anonymous-surface check:
 
 ```bash
-npm run dev
+npm run check-api
+npm run check-api -- --xff
 ```
 
-Open `http://localhost:5173` in your browser.
+The first command probes comment writes, internal tables, storage listing, public file serving, and the signup toggle. The second also tests the forwarded-header rate limit. It creates one comment when the limit works (the id is printed so you can delete it from the dashboard), which is why it is opt-in.
 
----
+Enroll a TOTP factor for the admin account under Supabase Auth MFA. Two consistency notes: keep the Auth CAPTCHA toggle off while `Login.jsx` sends no captcha token, because turning it on breaks sign-in until the form passes one (verified live in December 2026); and the RLS policies check `profiles.role`, not the JWT `aal` claim, so MFA protects the login path but is not yet enforced for direct API calls made with a stolen token. Adding `aal2` to the admin policies is the follow-up once enrollment is confirmed working.
 
-## Pages & Features
+## Scripts
 
-### Public (Visitor)
-- **Home** — Hero section with typing effect, CTA buttons, social links
-- **About** — Profile, quote, stats (projects, certificates, experience years), CV viewer
-- **Projects** — List of published projects with detail modal/page
-- **Certificates** — Certificate gallery
-- **Comments** — View all comments, submit a new comment with name and optional profile photo
-- **Contact** — Contact form (via Formly API), comment section, social links
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the Vite dev server at `http://localhost:5173` |
+| `npm run build` | Build to `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run the script test suites (comment rules, SVG sanitizer, storage invariants, and others) |
+| `npm run verify` | Lint, test, build, and check the bundle budget in one pass |
+| `npm run check-api` | Probe the live anonymous API surface (requires `.env`) |
+| `npm run check-links` | Check hardcoded external links |
+| `npm run perf:budget` | Fail if the initial JS or CSS bundle exceeds its budget |
 
-### Admin (Dashboard)
-- **Login Page** — Email & password authentication via Supabase Auth
-- **Dashboard** — Navigable sidebar with sections
-- **Projects** — Create, edit, delete projects; manage image, links, features, tech stack, publish status, and order
-- **Experiences** — CRUD for work experience entries (title, company, dates, description, logo, location)
-- **Certificates** — Upload and delete certificate images
-- **CV Documents** — Upload, activate/deactivate, preview, and delete CV PDFs
-- **Tech Stacks** — CRUD for tech stack items (name, image, category)
-- **Comments** — View all comments; pin/unpin for highlighting; delete inappropriate comments
+## Features
 
----
+Public:
 
-## Build for Production
+- Home: hero with typing effect, calls to action, and social links
+- About: profile, quote, stats (project and certificate counts, years of experience), and the CV viewer
+- Portfolio tabs: experiences timeline, project cards with detail pages, certificate gallery (image and PDF), and tech stack icons
+- Contact: message form through Formly (honeypot field plus a one-minute client cooldown) and a comment wall with an optional Turnstile check
 
-```bash
-npm run build
-```
+Admin, after signing in at `/login`:
 
-Upload the contents of the `dist/` folder to your hosting provider.
+- Projects: create, edit, and delete, with image upload, live and GitHub links, tech stack, and features
+- Experiences: CRUD for position, company, dates, description, location, employment type, skills, and logo
+- Certificates: upload images or PDFs, and delete
+- CV documents: upload or replace the PDF, view it, and delete it
+- Tech stacks: name, icon (raster or sanitized SVG), and display order
+- Comments: pin or unpin, and delete
 
----
+## Deployment
+
+The site deploys on Vercel. Import the GitHub repository and Vercel detects Vite; `vercel.json` supplies the SPA rewrite and the response headers (CSP, HSTS, frame and content-type protections). Set the environment variables from the table above in the Vercel project, including `VITE_TURNSTILE_SITE_KEY` if you enabled Turnstile on the function.
+
+For any other static host, run `npm run build` and serve `dist/` with a fallback rewrite to `index.html` for client-side routes.
+
+## Security model in brief
+
+- Content writes require an admin profile row. Row Level Security enforces this in the database, not in the UI, and clients cannot write `profiles.role`.
+- Comments are written only by the `submit-comment` edge function using the service role. The table grants clients no INSERT at all, and a database trigger pins the timestamp and clears any client-supplied profile image.
+- Storage buckets are public for reads through object URLs. Listing is locked to admins, and each bucket enforces its own size and MIME limits.
+- Signups are disabled, so the anon key in the client bundle cannot create accounts or write anywhere the rules above do not allow.
+
+Run `npm run check-api` after any policy or migration change. It fails if the anonymous surface reopens.
 
 ## Troubleshooting
 
-- Ensure Node.js is installed and you're in the correct directory.
-- Double-check your `.env` values and restart the dev server after changes.
-- If RLS is blocking requests, verify the `profiles` row exists for your admin user.
-- Clear browser cache if you see stale data.
+- Node version errors: use Node 22.13 or newer.
+- Missing Supabase config after editing `.env`: restart the dev server, because Vite only reads env files at startup.
+- Dashboard redirects to login: the `profiles` row for your user is missing or its role is not `admin` (Database step 4).
+- Works locally but not in production: check the hosting environment variables first, then re-run `npm run check-api`.
 
----
+## Contact
 
-## Credits & Contact
-
-**Niko Dwicahyo Widiyanto**  
+Niko Dwicahyo Widiyanto
 Website: [nikodwicahyo.vercel.app](https://nikodwicahyo.vercel.app) · GitHub: [@nikodwicahyo](https://github.com/nikodwicahyo) · LinkedIn: [nikodwicahyo](https://www.linkedin.com/in/nikodwicahyo/)
-
-⭐ If this project helped you, consider giving it a star on GitHub!
